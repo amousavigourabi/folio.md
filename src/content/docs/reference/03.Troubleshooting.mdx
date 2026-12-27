@@ -11,7 +11,7 @@ The link validator runs before every build and fails on any internal link that d
 
 1. Check the path reported in the error output
 2. Either fix the link to point to a page that exists, or create the missing page
-3. folio.md skips `mailto:` links. It checks pure fragment links against headings on the current page.
+3. The link validator skips `mailto:` links. It checks pure fragment links against headings on the current page.
 
 The link checker runs automatically as part of `bun run folio:build`, `npm run folio:build`, or `yarn folio:build`.
 

@@ -4,7 +4,7 @@ description: MDX features, diagrams, code blocks, page settings, and sidebar ord
 keywords: [MDX, Mermaid, callouts, syntax highlighting, page settings, task lists]
 ---
 
-Every page is a `.mdx` file. MDX is a superset of Markdown that can import and render React components, but all standard Markdown syntax works just fine when you don't need components. Plain `.md` files aren't supported. folio.md fails the build with an error when it finds any in the content directory.
+Every page is an MDX file. MDX is a superset of Markdown that can import and render React components, but all standard Markdown syntax works just fine when you don't need components. Plain `.md` files aren't supported. folio.md fails the build with an error when it finds any in the content directory.
 
 # Markdown features
 
@@ -65,7 +65,7 @@ Callout blocks support all standard Markdown inside them, including inline code,
 
 folio.md strips numeric prefixes from file names to build the URL slug but uses them to sort sidebar entries. Without a numeric prefix, entries sort alphabetically.
 
-| File name | URL slug | Sidebar position |
+| Filename | URL slug | Sidebar position |
 |---|---|---|
 | `01.Getting Started.mdx` | `/guide/getting-started` | Sorted by `01` prefix |
 | `02.Deployment.mdx` | `/guide/deployment` | Sorted by `02` prefix |
