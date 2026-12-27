@@ -20,8 +20,7 @@
     }, 2000);
   }
 
+  // Module scripts run once, even with ClientRouter. A single delegated listener
+  // on `document` survives page swaps, so it must not be torn down on navigation.
   document.addEventListener("click", handleClick);
-  document.addEventListener("astro:before-swap", () => {
-    document.removeEventListener("click", handleClick);
-  }, { once: true });
 </script>
