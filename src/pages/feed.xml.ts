@@ -1,26 +1,14 @@
 import config from "@root/folio.config";
 import type { APIRoute } from "astro";
-import { contentDir } from "@/lib/contentDir";
-import { getDocs, isIndexablePage } from "@/lib/docs";
+import { getIndexablePages } from "@/lib/docs";
 import { escapeXml } from "@/lib/escapeXml";
-import { buildGitDateMap } from "@/lib/gitDates";
-import { idToHref } from "@/lib/nav";
 
 export const prerender = true;
 
 export const GET: APIRoute = async () => {
   const base = config.siteUrl.replace(/\/$/, "");
-  const docs = await getDocs();
-  const gitDates = buildGitDateMap(contentDir);
-
-  const entries = docs
-    .filter(isIndexablePage)
-    .map((doc) => {
-      const url = `${base}${idToHref(doc.id)}`;
-      const modified = gitDates.get(doc.id)?.modified;
-      const published = gitDates.get(doc.id)?.created;
-      return { doc, url, modified, published };
-    })
+  const entries = (await getIndexablePages())
+    .map((page) => ({ ...page, url: `${base}${page.href}` }))
     .sort((a, b) => {
       const ta = a.modified?.getTime() ?? 0;
       const tb = b.modified?.getTime() ?? 0;
@@ -31,7 +19,7 @@ export const GET: APIRoute = async () => {
     entries[0]?.modified?.toISOString() ?? new Date().toISOString();
 
   const items = entries
-    .map(({ doc, url, modified, published }) => {
+    .map(({ doc, url, modified, created: published }) => {
       const title = escapeXml(doc.data.title);
       const summary = doc.data.description
         ? `<summary>${escapeXml(doc.data.description)}</summary>`

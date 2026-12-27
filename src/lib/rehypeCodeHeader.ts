@@ -1,27 +1,7 @@
-import type { Element, ElementContent, Node, Properties, Root } from "hast";
+import type { Element, ElementContent, Node, Root } from "hast";
 import { toString as hastToString } from "hast-util-to-string";
 import { visit } from "unist-util-visit";
-
-function h(
-  tagName: string,
-  properties: Properties,
-  children: ElementContent[] = [],
-): Element {
-  return { type: "element", tagName, properties, children };
-}
-
-const SVG: Properties = {
-  xmlns: "http://www.w3.org/2000/svg",
-  width: "13",
-  height: "13",
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: "2",
-  strokeLinecap: "round",
-  strokeLinejoin: "round",
-  ariaHidden: "true",
-};
+import { h, svgIcon } from "./hast";
 
 function isTitleFigcaption(node: Node): node is Element {
   return (
@@ -52,7 +32,7 @@ const rehypeCodeHeader = () => (tree: Root) => {
     // Build fresh icon nodes per code block; module-level singletons would be
     // shared by reference across all blocks, so any downstream hast mutation
     // would corrupt every copy button on the page simultaneously.
-    const copyIcon = h("svg", SVG, [
+    const copyIcon = svgIcon(13, [
       h("rect", {
         width: "14",
         height: "14",
@@ -65,7 +45,7 @@ const rehypeCodeHeader = () => (tree: Root) => {
         d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2",
       }),
     ]);
-    const checkIcon = h("svg", SVG, [h("path", { d: "M20 6 9 17l-5-5" })]);
+    const checkIcon = svgIcon(13, [h("path", { d: "M20 6 9 17l-5-5" })]);
 
     const leftChildren: ElementContent[] = [
       h("span", { className: ["code-lang"] }, [

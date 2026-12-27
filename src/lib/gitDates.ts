@@ -12,7 +12,20 @@ export interface GitDates {
 
 // contentDir: path to the content directory, resolved relative to the git repo root (e.g. "./src/content/docs")
 // git log is newest-first, so first-seen = modified, last-seen = created.
+const cache = new Map<string, Map<string, GitDates>>();
+
+/** Cached per directory in production builds (feed, sitemap and pages all need it). */
 export function buildGitDateMap(contentDir: string): Map<string, GitDates> {
+  if (!import.meta.env.PROD) return readGitDates(contentDir);
+  let dates = cache.get(contentDir);
+  if (!dates) {
+    dates = readGitDates(contentDir);
+    cache.set(contentDir, dates);
+  }
+  return dates;
+}
+
+function readGitDates(contentDir: string): Map<string, GitDates> {
   const modified = new Map<string, Date>();
   const created = new Map<string, Date>();
   try {

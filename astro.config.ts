@@ -8,7 +8,6 @@ import { unified } from "@astrojs/markdown-remark";
 import react from "@astrojs/react";
 import mdx from "@astrojs/mdx";
 import tailwindcss from "@tailwindcss/vite";
-import remarkGfm from "remark-gfm";
 import remarkDirective from "remark-directive";
 import remarkCallout from "./src/lib/remarkCallout";
 import rehypeMermaidDual from "./src/lib/rehypeMermaidDual";
@@ -92,7 +91,7 @@ export default defineConfig({
   ],
   markdown: {
     processor: unified({
-      remarkPlugins: [remarkGfm, remarkDirective, remarkCallout],
+      remarkPlugins: [remarkDirective, remarkCallout],
       rehypePlugins: [
         rehypeMermaidDual,
         rehypeSlug,
