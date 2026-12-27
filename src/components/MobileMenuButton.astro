@@ -2,19 +2,15 @@
 import { Menu, X } from "lucide-react";
 import type { NavNode } from "@/lib/nav";
 import Sidebar from "./Sidebar.astro";
+import SiteLogo from "./SiteLogo.astro";
 
 interface Props {
   nav: NavNode[];
   name: string;
   currentHref: string;
-  lightIcon?: string;
-  darkIcon?: string;
-  lightMode: boolean;
-  darkMode: boolean;
 }
 
-const { nav, name, currentHref, lightIcon, darkIcon, lightMode, darkMode } =
-  Astro.props;
+const { nav, name, currentHref } = Astro.props;
 ---
 
 <button
@@ -54,22 +50,7 @@ const { nav, name, currentHref, lightIcon, darkIcon, lightMode, darkMode } =
       class="flex items-center gap-2 text-base font-bold text-neutral-900 dark:text-neutral-100
              hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
     >
-      {lightMode && lightIcon && (
-        <img
-          src={lightIcon}
-          alt=""
-          aria-hidden="true"
-          class={`h-5 w-5 shrink-0${darkMode ? " dark:hidden" : ""}`}
-        />
-      )}
-      {darkMode && darkIcon && (
-        <img
-          src={darkIcon}
-          alt=""
-          aria-hidden="true"
-          class={`h-5 w-5 shrink-0${lightMode ? " hidden dark:block" : ""}`}
-        />
-      )}
+      <SiteLogo size="h-5 w-5" />
       {name}
     </a>
     <button type="button" data-menu-close aria-label="Close navigation" class="icon-btn">

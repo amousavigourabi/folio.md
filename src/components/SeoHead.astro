@@ -1,0 +1,130 @@
+---
+import config from "@root/folio.config";
+import type { Crumb } from "@/lib/nav";
+import { articleSchema, breadcrumbSchema, websiteSchema } from "@/lib/schema";
+
+interface Props {
+  title: string;
+  description?: string;
+  noIndex?: boolean;
+  currentHref: string;
+  breadcrumbs?: Crumb[];
+  datePublished?: Date | null;
+  lastEdited?: Date | null;
+  keywords?: string[];
+  author?: string;
+}
+
+const {
+  title,
+  description,
+  noIndex,
+  currentHref,
+  breadcrumbs = [],
+  datePublished,
+  lastEdited,
+  keywords,
+  author,
+} = Astro.props;
+
+const lightMode = config.light.enabled;
+const darkMode = config.dark.enabled;
+
+function faviconType(path: string) {
+  if (path.endsWith(".svg")) return "image/svg+xml";
+  if (path.endsWith(".png")) return "image/png";
+  return "image/x-icon";
+}
+
+function resolveFavicon(mode: "light" | "dark") {
+  const path = config[mode].icons?.favicon ?? `/icon-${mode}.svg`;
+  return { path, type: faviconType(path) };
+}
+
+const lightFavicon = resolveFavicon("light");
+const darkFavicon = resolveFavicon("dark");
+
+const siteBase = config.siteUrl.replace(/\/$/, "");
+const canonicalUrl = `${siteBase}${currentHref}`;
+const ogSlug = currentHref === "/" ? "index" : currentHref.replace(/^\//, "");
+const ogImageUrl = `${siteBase}/og/${ogSlug}.png`;
+
+const pageDescription = description ?? config.description;
+const robots = noIndex
+  ? "noindex, nofollow"
+  : (config.seo?.robots ?? "index, follow");
+const ogLocale = config.seo?.locale?.replace(/-/g, "_") ?? "en_US";
+const twitterHandle = config.seo?.twitterHandle;
+
+const schemas = [
+  websiteSchema(config),
+  ...(!noIndex
+    ? [
+        articleSchema({
+          title,
+          description,
+          author,
+          datePublished,
+          lastEdited,
+          url: canonicalUrl,
+          ogImageUrl,
+          siteName: config.name,
+          siteUrl: config.siteUrl,
+        }),
+      ]
+    : []),
+  ...(breadcrumbs.length > 1
+    ? [breadcrumbSchema(breadcrumbs, config.siteUrl)]
+    : []),
+];
+---
+
+<!-- Primary -->
+<title>{title} | {config.name}</title>
+<meta name="description" content={pageDescription} />
+<meta name="robots" content={robots} />
+{author && <meta name="author" content={author} />}
+{!noIndex && <link rel="canonical" href={canonicalUrl} />}
+<link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+<link rel="alternate" type="application/atom+xml" title={config.name} href="/feed.xml" />
+{keywords && keywords.length > 0 && <meta name="keywords" content={keywords.join(", ")} />}
+
+<!-- Icons -->
+{lightMode && <link rel="icon" href={lightFavicon.path} type={lightFavicon.type} />}
+{darkMode && <link rel="icon" href={darkFavicon.path} type={darkFavicon.type} media={lightMode ? "(prefers-color-scheme: dark)" : undefined} />}
+{config.light.icons?.appleTouchIcon && <link rel="apple-touch-icon" href={config.light.icons.appleTouchIcon} />}
+
+<!-- Theme colour -->
+{lightMode && <meta name="theme-color" content={config.light.gradient.from} media="(prefers-color-scheme: light)" />}
+{darkMode && <meta name="theme-color" content={config.dark.gradient.from} media="(prefers-color-scheme: dark)" />}
+
+<!-- Open Graph -->
+<meta property="og:type" content={currentHref !== "/" && !noIndex ? "article" : "website"} />
+<meta property="og:site_name" content={config.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={pageDescription} />
+<meta property="og:locale" content={ogLocale} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:alt" content={title} />
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={pageDescription} />
+{twitterHandle && (
+  <>
+    <meta name="twitter:site" content={`@${twitterHandle}`} />
+    <meta name="twitter:creator" content={`@${twitterHandle}`} />
+  </>
+)}
+<meta name="twitter:image" content={ogImageUrl} />
+<meta name="twitter:image:alt" content={title} />
+
+<!-- JSON-LD structured data -->
+{schemas.map((s) => (
+  <script type="application/ld+json" set:html={JSON.stringify(s)} />
+))}

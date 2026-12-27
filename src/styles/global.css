@@ -14,6 +14,30 @@ html {
 :root {
   /* Distance to clear the sticky nav when scrolling to an anchor */
   --scroll-offset: 7rem;
+
+  /* Accent-derived colours (follow --accent-h). Light values here, dark overrides below. */
+  --accent-text: oklch(43% 0.2 var(--accent-h));
+  --accent-edge: oklch(68% 0.18 var(--accent-h));
+  --accent-solid: oklch(56% 0.22 var(--accent-h));
+  --accent-solid-hover: oklch(48% 0.22 var(--accent-h));
+  --nav-hover-bg: oklch(93.2% 0.032 var(--accent-h));
+  --nav-hover-fg: oklch(29.4% 0.116 var(--accent-h));
+  --nav-active-bg: oklch(86.1% 0.061 var(--accent-h));
+  --nav-active-fg: oklch(37.4% 0.14 var(--accent-h));
+  --search-active-bg: oklch(93% 0.04 var(--accent-h));
+  --callout-note-bg: oklch(95% 0.03 var(--accent-h));
+  --panel-shadow: 0 1px 3px oklch(83% 0.08 var(--accent-h) / 0.5);
+}
+:root.dark {
+  --accent-text: oklch(74% 0.16 var(--accent-h));
+  --accent-edge: oklch(55% 0.2 var(--accent-h));
+  --nav-hover-bg: oklch(22% 0.06 var(--accent-h));
+  --nav-hover-fg: oklch(82% 0.1 var(--accent-h));
+  --nav-active-bg: oklch(23.5% 0.09 var(--accent-h));
+  --nav-active-fg: oklch(74.2% 0.16 var(--accent-h));
+  --search-active-bg: oklch(18% 0.07 var(--accent-h) / 0.6);
+  --callout-note-bg: oklch(18% 0.06 var(--accent-h) / 0.5);
+  --panel-shadow: none;
 }
 
 /* Scroll anchor clearance (accounts for the sticky header) */
@@ -29,29 +53,7 @@ html {
 /* Shared panel surface (glass card) used for sidebar, main content, and ToC */
 @utility panel {
   @apply rounded-2xl bg-white/70 dark:bg-slate-900/60 backdrop-blur-md border border-white/80 dark:border-white/5;
-  box-shadow: 0 1px 3px oklch(83% 0.08 var(--accent-h) / 0.5);
-  :where(.dark, .dark *) & {
-    box-shadow: none;
-  }
-}
-
-/* Site title link hover colour, follows --accent-h */
-@utility site-title-hover {
-  &:hover {
-    color: oklch(43% 0.2 var(--accent-h));
-    :where(.dark, .dark *) & {
-      color: oklch(74% 0.16 var(--accent-h));
-    }
-  }
-}
-
-/* Cookie banner accept button, follows --accent-h */
-@utility cookie-accept-btn {
-  background-color: oklch(56% 0.22 var(--accent-h));
-  color: white;
-  &:hover {
-    background-color: oklch(48% 0.22 var(--accent-h));
-  }
+  box-shadow: var(--panel-shadow);
 }
 
 /* Icon button: muted icon with hover reveal */
@@ -63,42 +65,28 @@ html {
 @utility nav-link {
   @apply flex items-center px-3 py-2.5 rounded-md text-sm cursor-pointer transition-colors text-neutral-600 dark:text-neutral-400;
   &:hover {
-    background-color: oklch(93.2% 0.032 var(--accent-h));
-    color: oklch(29.4% 0.116 var(--accent-h));
-    :where(.dark, .dark *) & {
-      background-color: oklch(22% 0.06 var(--accent-h));
-      color: oklch(82% 0.1 var(--accent-h));
-    }
+    background-color: var(--nav-hover-bg);
+    color: var(--nav-hover-fg);
   }
   &[aria-current="page"],
   &[data-active] {
-    background-color: oklch(86.1% 0.061 var(--accent-h));
-    color: oklch(37.4% 0.14 var(--accent-h));
+    background-color: var(--nav-active-bg);
+    color: var(--nav-active-fg);
     font-weight: 500;
-    :where(.dark, .dark *) & {
-      background-color: oklch(23.5% 0.09 var(--accent-h));
-      color: oklch(74.2% 0.16 var(--accent-h));
-    }
   }
 }
 
-/* Search result active state */
+/* Search result active state (toggled by name from SearchBar's script) */
 @utility search-result-active {
-  background-color: oklch(93% 0.04 var(--accent-h));
-  :where(.dark, .dark *) & {
-    background-color: oklch(18% 0.07 var(--accent-h) / 0.6);
-  }
+  background-color: var(--search-active-bg);
 }
 
 /* Table of contents links */
 @utility toc-link {
   @apply block text-sm py-0.5 transition-colors leading-snug text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100;
   &[aria-current] {
-    color: oklch(43% 0.2 var(--accent-h));
+    color: var(--accent-text);
     font-weight: 500;
-    :where(.dark, .dark *) & {
-      color: oklch(74% 0.16 var(--accent-h));
-    }
   }
 }
 
@@ -268,15 +256,7 @@ html {
   @apply opacity-100;
 }
 
-/* Prevent body scroll while the modal is open */
-body:has(#mermaid-modal:not([hidden])) {
-  overflow: hidden;
-}
-
-/* Mermaid zoom modal */
-.mermaid-modal-overlay {
-  @apply fixed inset-0 z-50 flex items-center justify-center p-6 sm:p-16 bg-black/55 backdrop-blur-sm;
-}
+/* Mermaid zoom modal (native <dialog>, see MermaidZoom.astro) */
 .mermaid-modal-box {
   @apply relative bg-white dark:bg-slate-900 rounded-2xl p-6 overflow-hidden shadow-2xl cursor-grab;
   width: min(92vw, 1200px);
@@ -320,17 +300,10 @@ aside[data-callout] {
   }
 }
 aside[data-callout="note"] {
-  border-color: oklch(68% 0.18 var(--accent-h));
-  background-color: oklch(95% 0.03 var(--accent-h));
+  border-color: var(--accent-edge);
+  background-color: var(--callout-note-bg);
   & > p:first-child {
-    color: oklch(43% 0.2 var(--accent-h));
-  }
-  :where(.dark, .dark *) & {
-    border-color: oklch(55% 0.2 var(--accent-h));
-    background-color: oklch(18% 0.06 var(--accent-h) / 0.5);
-    & > p:first-child {
-      color: oklch(74% 0.16 var(--accent-h));
-    }
+    color: var(--accent-text);
   }
 }
 aside[data-callout="tip"] {
@@ -395,10 +368,8 @@ code[data-theme*=" "],
 code[data-theme*=" "] span {
   color: var(--shiki-light);
   background-color: var(--shiki-light-bg);
-}
-
-.dark code[data-theme*=" "],
-.dark code[data-theme*=" "] span {
-  color: var(--shiki-dark);
-  background-color: var(--shiki-dark-bg);
+  :root.dark & {
+    color: var(--shiki-dark);
+    background-color: var(--shiki-dark-bg);
+  }
 }
