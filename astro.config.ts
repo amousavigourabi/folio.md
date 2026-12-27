@@ -84,8 +84,7 @@ export default defineConfig({
     processor: unified({
       remarkPlugins: [remarkDirective, remarkCallout],
       rehypePlugins: [
-        // Cast: third-party plugin types come from a different hast/unified copy than Astro's.
-        rehypeMermaidDual as never,
+        rehypeMermaidDual,
         rehypeSlug,
         rehypeHeadingOrder,
         rehypeTaskListWrap,
@@ -105,7 +104,7 @@ export default defineConfig({
           },
         ],
         [
-          rehypePrettyCode as never,
+          rehypePrettyCode,
           {
             themes: { light: "github-light", dark: "github-dark" },
             defaultLang: { block: "text" },
