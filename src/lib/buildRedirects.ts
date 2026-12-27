@@ -1,33 +1,25 @@
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { parseFrontmatter } from "./parseFrontmatter";
+import { parseAlias, parseFrontmatter } from "./parseFrontmatter";
 import { slugifyId } from "./slugify";
 
 export function buildRedirects(dir: string): Record<string, string> {
   if (!existsSync(dir)) return {};
   const out: Record<string, string> = {};
-  function scan(current: string) {
-    for (const entry of readdirSync(current)) {
-      const full = path.join(current, entry);
-      if (statSync(full).isDirectory()) {
-        scan(full);
-        continue;
-      }
-      if (!/\.(md|mdx)$/.test(entry)) continue;
-      let src: string;
-      try {
-        src = readFileSync(full, "utf8");
-      } catch {
-        continue;
-      }
-      const fm = parseFrontmatter(src);
-      if (!fm) continue;
-      const aliasMatch = fm.match(/^alias:\s*(.+)$/m);
-      if (!aliasMatch) continue;
-      const slug = slugifyId(path.relative(dir, full).replace(/\.[^.]+$/, ""));
-      out[slug === "index" ? "/" : `/${slug}`] = aliasMatch[1].trim();
+  for (const rel of readdirSync(dir, { recursive: true, encoding: "utf8" })) {
+    if (!rel.endsWith(".mdx")) continue;
+    const full = path.join(dir, rel);
+    let src: string;
+    try {
+      src = readFileSync(full, "utf8");
+    } catch {
+      continue; // directory named *.mdx, or unreadable
     }
+    const fm = parseFrontmatter(src);
+    const alias = fm && parseAlias(fm);
+    if (!alias) continue;
+    const slug = slugifyId(rel.replace(/\.[^.]+$/, ""));
+    out[slug === "index" ? "/" : `/${slug}`] = alias;
   }
-  scan(dir);
   return out;
 }

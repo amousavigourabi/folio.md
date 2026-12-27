@@ -61,7 +61,11 @@ Open [http://localhost:4321](http://localhost:4321) to view the site.
 | `bun run preview`        | Preview the production build locally          |
 | `bun run validate-links` | Check all internal and external links         |
 | `bun run lint`           | Lint with Biome                               |
+| `bun run lint:fix`       | Lint with Biome and apply fixes               |
+| `bun run check`          | Lint, then type-check with `tsc`              |
+| `bun run prose`          | Lint content prose with Vale                  |
 | `bun run test`           | Run tests with Vitest                         |
+| `bun run test:coverage`  | Run tests with coverage                       |
 | `bun run test:e2e`       | Build, then run browser tests with Playwright |
 
 ## Content

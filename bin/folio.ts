@@ -1,8 +1,8 @@
 #!/usr/bin/env bun
-import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
-import { pathToFileURL, fileURLToPath } from "node:url";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import type { FolioConfig } from "../folio.config";
 import { lintVale } from "../scripts/lintVale";
 
@@ -37,10 +37,7 @@ try {
 }
 const contentDir = resolve(cwd, config.contentDir);
 
-if (command === "lint") {
-  lintVale(config.vale, contentDir);
-  // lintVale always calls process.exit() — unreachable
-}
+if (command === "lint") lintVale(config.vale, contentDir); // never returns
 
 if (command === "build") {
   const validateResult = spawnSync(
@@ -57,19 +54,24 @@ if (command === "build") {
 // "start" is an alias for "preview" (mirrors npm start convention)
 const astroCmd = command === "start" ? "preview" : command;
 
-const result = spawnSync("bun", ["x", "astro", astroCmd, "--root", pkgDir, ...rest], {
-  stdio: "inherit",
-  env: {
-    ...process.env,
-    FOLIO_ROOT: cwd,
-    FOLIO_CONTENT_DIR: contentDir,
+const result = spawnSync(
+  "bun",
+  ["x", "astro", astroCmd, "--root", pkgDir, ...rest],
+  {
+    stdio: "inherit",
+    env: {
+      ...process.env,
+      FOLIO_ROOT: cwd,
+      FOLIO_CONTENT_DIR: contentDir,
+    },
   },
-});
+);
 
 process.exit(result.status ?? 0);
 
 function printHelp() {
-  console.log(`
+  console.log(
+    `
 Usage: folio <command> [options]
 
 Commands:
@@ -83,7 +85,8 @@ Commands:
   help     Show this message
 
 Any unrecognised command is forwarded to Astro directly.
-`.trim());
+`.trim(),
+  );
 }
 
 function runInit() {
@@ -130,11 +133,11 @@ Start writing your docs here.
     pkg.scripts ??= {};
     let changed = false;
     const scripts: [string, string][] = [
-      ["folio:dev",     "folio dev"],
-      ["folio:build",   "folio build"],
+      ["folio:dev", "folio dev"],
+      ["folio:build", "folio build"],
       ["folio:preview", "folio preview"],
-      ["folio:check",   "folio check"],
-      ["folio:lint",    "folio lint"],
+      ["folio:check", "folio check"],
+      ["folio:lint", "folio lint"],
     ];
     for (const [key, val] of scripts) {
       if (!pkg.scripts[key]) {
@@ -144,7 +147,9 @@ Start writing your docs here.
     }
     if (changed) {
       writeFileSync(pkgJsonPath, `${JSON.stringify(pkg, null, 2)}\n`);
-      console.log("folio: added folio:dev / folio:build / folio:preview / folio:check / folio:lint to package.json");
+      console.log(
+        "folio: added folio:dev / folio:build / folio:preview / folio:check / folio:lint to package.json",
+      );
     }
   }
 }

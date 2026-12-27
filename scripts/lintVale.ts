@@ -1,5 +1,5 @@
 import { execSync, spawnSync } from "node:child_process";
-import { mkdirSync, unlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -65,30 +65,35 @@ export function lintVale(vale: ValeOptions, contentDir: string): never {
     "BasedOnStyles = Vale, Google",
   ].join("\n")}\n`;
 
-  const tmpConfig = join(tmpdir(), `folio-vale-${Date.now()}.ini`);
-  writeFileSync(tmpConfig, ini);
-
-  try {
-    execSync(`vale sync --config "${tmpConfig}"`, { stdio: "inherit" });
-  } catch {
-    console.warn(
-      "folio: vale sync failed — linting with available styles only",
-    );
-  }
-
-  const { stdout } = spawnSync(
-    "vale",
-    ["--no-exit", "--config", tmpConfig, "--output=JSON", contentDir],
-    { encoding: "utf8" },
+  const tmpConfig = join(
+    tmpdir(),
+    `folio-vale-${process.pid}-${Date.now()}.ini`,
   );
-  unlinkSync(tmpConfig);
+  writeFileSync(tmpConfig, ini);
 
   let results: Record<string, Alert[]>;
   try {
-    results = JSON.parse(stdout || "{}") as Record<string, Alert[]>;
-  } catch {
-    console.error("folio: vale returned unexpected output:\n", stdout);
-    process.exit(1);
+    try {
+      execSync(`vale sync --config "${tmpConfig}"`, { stdio: "inherit" });
+    } catch {
+      console.warn(
+        "folio: vale sync failed — linting with available styles only",
+      );
+    }
+
+    const { stdout } = spawnSync(
+      "vale",
+      ["--no-exit", "--config", tmpConfig, "--output=JSON", contentDir],
+      { encoding: "utf8" },
+    );
+    try {
+      results = JSON.parse(stdout || "{}") as Record<string, Alert[]>;
+    } catch {
+      console.error("folio: vale returned unexpected output:\n", stdout);
+      process.exit(1);
+    }
+  } finally {
+    rmSync(tmpConfig, { force: true });
   }
   const allAlerts: Alert[] = [];
 
