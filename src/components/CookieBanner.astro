@@ -90,15 +90,18 @@ const { gaId } = Astro.props;
     const stored = localStorage.getItem(STORAGE_KEY);
 
     if (stored === "granted") loadGA(gaId); // returning visitor who accepted
-    if (stored !== "granted" && stored !== "denied") banner.hidden = false;
-
-    banner.addEventListener("click", (e) => {
-      const choice = (e.target as Element).closest<HTMLElement>("[data-cookie-choice]")
-        ?.dataset.cookieChoice;
-      if (choice !== "granted" && choice !== "denied") return;
-      localStorage.setItem(STORAGE_KEY, choice);
-      banner.remove();
-      if (choice === "granted") loadGA(gaId);
-    });
+    if (stored === "granted" || stored === "denied") {
+      banner.remove(); // already decided: nothing to ask
+    } else {
+      banner.hidden = false;
+      banner.addEventListener("click", (e) => {
+        const choice = (e.target as Element).closest<HTMLElement>("[data-cookie-choice]")
+          ?.dataset.cookieChoice;
+        if (choice !== "granted" && choice !== "denied") return;
+        localStorage.setItem(STORAGE_KEY, choice);
+        banner.remove();
+        if (choice === "granted") loadGA(gaId);
+      });
+    }
   }
 </script>

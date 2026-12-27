@@ -8,6 +8,6 @@
       "@root/*": ["./*"]
     }
   },
-  "include": ["src", "scripts"],
+  "include": ["src", "scripts", "e2e"],
   "exclude": ["node_modules", "dist"]
 }

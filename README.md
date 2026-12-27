@@ -62,6 +62,7 @@ Open [http://localhost:4321](http://localhost:4321) to view the site.
 | `bun run validate-links` | Check all internal and external links         |
 | `bun run lint`           | Lint with Biome                               |
 | `bun run test`           | Run tests with Vitest                         |
+| `bun run test:e2e`       | Build, then run browser tests with Playwright |
 
 ## Content
 

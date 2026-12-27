@@ -46,6 +46,7 @@ TypeScript uses `strict` mode from `astro/tsconfigs/strict`. Avoid `any`. Prefer
 
 - [ ] **Run the linter and type check**: `bun run check`
 - [ ] **Run the tests**: `bun run test`, or `bun run test:coverage` for a coverage report
+- [ ] **Run the browser tests**: `bun run test:e2e` builds the site and checks the interactive parts in Chromium. Install it once with `bunx playwright install chromium`
 - [ ] **Validate links**: `bun run build` runs the link checker automatically
 - [ ] **Check both themes**: if your change touches the UI, verify it in both light and dark mode
 - [ ] **Check mobile**: resize below 1024 px and confirm the mobile drawer and search bar still work

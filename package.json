@@ -24,10 +24,11 @@
     "preview": "astro preview",
     "validate-links": "bun scripts/validate-links.ts",
     "prose": "bun scripts/prose.ts",
-    "lint": "biome check src scripts folio.config.ts",
-    "lint:fix": "biome check --write src scripts folio.config.ts",
+    "lint": "biome check src scripts e2e folio.config.ts",
+    "lint:fix": "biome check --write src scripts e2e folio.config.ts",
     "check": "bun run lint && tsc",
     "test": "vitest run",
+    "test:e2e": "bun run build && vitest run --config vitest.e2e.config.ts",
     "test:coverage": "vitest run --coverage",
     "prepare": "lefthook install"
   },
