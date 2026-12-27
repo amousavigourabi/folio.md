@@ -1,0 +1,104 @@
+---
+interface Props {
+  gaId: string;
+}
+
+const { gaId } = Astro.props;
+---
+
+<div
+  data-cookie-banner
+  data-ga-id={gaId}
+  transition:persist
+  hidden
+  role="dialog"
+  aria-modal="false"
+  aria-label="Cookie consent"
+  aria-live="polite"
+  class="panel fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[min(calc(100vw-2rem),560px)]
+         px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center gap-4"
+>
+  <div class="flex-1 min-w-0">
+    <p class="text-sm font-semibold text-neutral-800 dark:text-neutral-100 mb-0.5">
+      We use cookies
+    </p>
+    <p class="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
+      This site uses Google Analytics to understand how visitors use it. No
+      personal data is sold or shared. You can decline and no cookies will
+      be set.
+    </p>
+  </div>
+  <div class="flex gap-2 shrink-0 w-full sm:w-auto">
+    <button
+      type="button"
+      data-cookie-choice="denied"
+      class="flex-1 sm:flex-none cursor-pointer rounded-lg border border-neutral-200
+             dark:border-white/10 px-4 py-2 text-xs font-medium
+             text-neutral-600 dark:text-neutral-300
+             hover:bg-black/5 dark:hover:bg-white/10
+             transition-colors focus-visible:outline-2 focus-visible:outline-offset-2
+             focus-visible:outline-neutral-400"
+    >
+      Decline
+    </button>
+    <button
+      type="button"
+      data-cookie-choice="granted"
+      class="cookie-accept-btn flex-1 sm:flex-none cursor-pointer rounded-lg
+             px-4 py-2 text-xs font-medium transition-colors
+             focus-visible:outline-2 focus-visible:outline-offset-2
+             focus-visible:outline-neutral-400"
+    >
+      Accept
+    </button>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "cookie-consent";
+
+  function loadGA(gaId: string) {
+    // Avoid double-loading
+    if (window.__gaLoaded) return;
+    window.__gaLoaded = true;
+
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
+    document.head.appendChild(script);
+
+    window.dataLayer = window.dataLayer ?? [];
+    const gtag: (...args: unknown[]) => void = (...args) =>
+      window.dataLayer?.push(args);
+    window.gtag = gtag;
+    gtag("js", new Date());
+    gtag("config", gaId, { anonymize_ip: true });
+
+    // Re-fire page_view on each Astro view-transition navigation
+    document.addEventListener("astro:page-load", () => {
+      gtag("event", "page_view", {
+        page_location: window.location.href,
+        page_title: document.title,
+      });
+    });
+  }
+
+  // The banner element persists across view transitions, so this one-time setup covers every page.
+  const banner = document.querySelector<HTMLElement>("[data-cookie-banner]");
+  if (banner) {
+    const gaId = banner.dataset.gaId ?? "";
+    const stored = localStorage.getItem(STORAGE_KEY);
+
+    if (stored === "granted") loadGA(gaId); // returning visitor who accepted
+    if (stored !== "granted" && stored !== "denied") banner.hidden = false;
+
+    banner.addEventListener("click", (e) => {
+      const choice = (e.target as Element).closest<HTMLElement>("[data-cookie-choice]")
+        ?.dataset.cookieChoice;
+      if (choice !== "granted" && choice !== "denied") return;
+      localStorage.setItem(STORAGE_KEY, choice);
+      banner.remove();
+      if (choice === "granted") loadGA(gaId);
+    });
+  }
+</script>

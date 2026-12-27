@@ -1,0 +1,63 @@
+---
+import type { Heading } from "@/lib/nav";
+
+interface Props {
+  headings: Heading[];
+}
+
+const { headings } = Astro.props;
+---
+
+<nav aria-label="On this page" data-toc data-slugs={JSON.stringify(headings.map((h) => h.slug))}>
+  <p class="mb-3 text-xs font-semibold uppercase tracking-widest text-neutral-500 dark:text-neutral-400">
+    On this page
+  </p>
+  <ul class="space-y-1">
+    {headings.map((h) => (
+      <li class={h.depth === 2 ? "pl-3" : undefined}>
+        <a href={`#${h.slug}`} class="toc-link">{h.text}</a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<script>
+  let observer: IntersectionObserver | undefined;
+
+  function setup() {
+    observer?.disconnect();
+    observer = undefined;
+
+    const toc = document.querySelector<HTMLElement>("[data-toc]");
+    if (!toc) return;
+
+    const slugs = new Set<string>(JSON.parse(toc.dataset.slugs ?? "[]"));
+    const headingEls = Array.from(
+      document.querySelectorAll<HTMLElement>(".mdx-heading[id]"),
+    ).filter((el) => slugs.has(el.id));
+
+    observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          for (const link of toc.querySelectorAll("a")) {
+            if (link.getAttribute("href") === `#${entry.target.id}`) {
+              link.setAttribute("aria-current", "true");
+            } else {
+              link.removeAttribute("aria-current");
+            }
+          }
+          break;
+        }
+      },
+      // Shrink the bottom 80% of the viewport so only headings near the top of the screen activate.
+      { rootMargin: "0px 0px -80% 0px", threshold: 0 },
+    );
+
+    for (const el of headingEls) observer.observe(el);
+  }
+
+  // Module scripts run once, even with ClientRouter; the TOC itself is
+  // re-rendered on each navigation, so rebuild the observer after every swap.
+  document.addEventListener("astro:page-load", setup);
+</script>
