@@ -1,0 +1,58 @@
+---
+import type { NavNode } from "@/lib/nav";
+import { NavIcon } from "./NavIcon";
+
+interface Props {
+  nodes: NavNode[];
+  currentHref: string;
+  showIcons?: boolean;
+}
+
+const { nodes, currentHref, showIcons = false } = Astro.props;
+
+function hasActiveDescendant(children: NavNode[]): boolean {
+  return children.some((c) =>
+    c.type === "page"
+      ? c.href === currentHref
+      : hasActiveDescendant(c.children),
+  );
+}
+---
+
+{nodes.map((node) => {
+  if (node.type === "page") {
+    return (
+      <a
+        href={node.href}
+        aria-current={node.href === currentHref ? "page" : undefined}
+        class="nav-link gap-2.5"
+      >
+        {showIcons && node.icon && <NavIcon name={node.icon} className="w-4 h-4 shrink-0" />}
+        {node.title}
+      </a>
+    );
+  }
+  // Sections holding the current page start open; the script handles the rest.
+  const open = hasActiveDescendant(node.children);
+  return (
+    <div>
+      <button
+        type="button"
+        aria-expanded={open ? "true" : "false"}
+        class="w-full nav-link justify-between"
+      >
+        <span class="flex items-center gap-2.5">
+          {node.icon && <NavIcon name={node.icon} className="w-4 h-4 shrink-0" />}
+          {node.title}
+        </span>
+        <NavIcon name="ChevronRight" aria-hidden="true" className="nav-chevron" />
+      </button>
+      <div
+        hidden={!open}
+        class="ml-3 mt-0.5 pl-3 border-l border-neutral-200 dark:border-neutral-700 space-y-0.5"
+      >
+        <Astro.self nodes={node.children} currentHref={currentHref} />
+      </div>
+    </div>
+  );
+})}

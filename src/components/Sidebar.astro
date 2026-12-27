@@ -1,0 +1,58 @@
+---
+import type { NavNode } from "@/lib/nav";
+import SidebarNodes from "./SidebarNodes.astro";
+
+interface Props {
+  nav: NavNode[];
+  currentHref?: string;
+}
+
+const { nav, currentHref = "/" } = Astro.props;
+const here =
+  currentHref.length > 1 ? currentHref.replace(/\/$/, "") : currentHref;
+---
+
+<nav aria-label="Site navigation" class="space-y-1" data-sidebar>
+  <SidebarNodes nodes={nav} currentHref={here} showIcons />
+</nav>
+
+<script>
+  // A collapsed section that contains the current page is flagged so it can be styled.
+  function flagActive(button: Element) {
+    const panel = button.nextElementSibling;
+    const collapsed = button.getAttribute("aria-expanded") !== "true";
+    const holdsCurrent = !!panel?.querySelector('a[aria-current="page"]');
+    if (collapsed && holdsCurrent) button.setAttribute("data-active", "true");
+    else button.removeAttribute("data-active");
+  }
+
+  function normalize(path: string) {
+    return path.length > 1 ? path.replace(/\/$/, "") : path;
+  }
+
+  // The desktop sidebar is re-rendered by each page, but the mobile drawer lives in
+  // the persisted header, so keep every copy pointed at the current URL.
+  function sync() {
+    const here = normalize(window.location.pathname);
+    for (const nav of document.querySelectorAll("[data-sidebar]")) {
+      for (const link of nav.querySelectorAll<HTMLAnchorElement>("a[href]")) {
+        if (normalize(link.getAttribute("href") ?? "") === here) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      }
+      for (const button of nav.querySelectorAll("button[aria-expanded]")) flagActive(button);
+    }
+  }
+
+  // Module scripts run once, even with ClientRouter. One delegated listener on
+  // `document` survives page swaps, so it must not be torn down on navigation.
+  document.addEventListener("click", (e) => {
+    const button = (e.target as Element).closest("[data-sidebar] button[aria-expanded]");
+    if (!button) return;
+    const open = button.getAttribute("aria-expanded") !== "true";
+    button.setAttribute("aria-expanded", String(open));
+    (button.nextElementSibling as HTMLElement).hidden = !open;
+    flagActive(button);
+  });
+
+  document.addEventListener("astro:page-load", sync);
+</script>

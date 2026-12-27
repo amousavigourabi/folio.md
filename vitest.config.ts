@@ -18,9 +18,6 @@ export default defineConfig({
       exclude: [
         "**/*.test.ts",
         "**/*.d.ts",
-        // React hooks — require DOM/browser, not unit-testable here
-        "src/lib/useEventListener.ts",
-        "src/lib/useScrollLock.ts",
         // OG image generation — requires satori/sharp, not unit-testable
         "src/lib/generateOgImage.ts",
       ],

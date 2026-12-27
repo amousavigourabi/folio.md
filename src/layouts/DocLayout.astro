@@ -7,10 +7,10 @@ import AsidePanel from "@/components/AsidePanel.astro";
 import CookieBanner from "@/components/CookieBanner.astro";
 import CopyCodeButton from "@/components/CopyCodeButton.astro";
 import MermaidZoom from "@/components/MermaidZoom.astro";
-import { MobileMenuButton } from "@/components/MobileMenuButton";
+import MobileMenuButton from "@/components/MobileMenuButton.astro";
 import { type IconName, iconNames, NavIcon } from "@/components/NavIcon";
-import { SearchBar } from "@/components/SearchBar";
-import { Sidebar } from "@/components/Sidebar";
+import SearchBar from "@/components/SearchBar.astro";
+import Sidebar from "@/components/Sidebar.astro";
 import TableOfContents from "@/components/TableOfContents.astro";
 import ThemeToggle from "@/components/ThemeToggle.astro";
 import type { Crumb, Heading, NavNode, NavPage } from "@/lib/nav";
@@ -229,7 +229,7 @@ const htmlStyle = `--bg-light: ${bgLight}; --bg-dark: ${bgDark}; --scrim-light: 
           darkIcon={config.dark.icons?.favicon}
           lightMode={lightMode}
           darkMode={darkMode}
-          client:load
+          currentHref={currentHref}
         />
         <a
           href="/"
@@ -241,7 +241,7 @@ const htmlStyle = `--bg-light: ${bgLight}; --bg-dark: ${bgDark}; --scrim-light: 
           {config.name}
         </a>
       </div>
-      <SearchBar client:load />
+      <SearchBar />
       <div class="flex items-center gap-1">
         {config.navbar?.links?.map((link) => {
           const linkIcon = link.icon as IconName | undefined;
@@ -265,7 +265,7 @@ const htmlStyle = `--bg-light: ${bgLight}; --bg-dark: ${bgDark}; --scrim-light: 
     <div class="flex gap-4">
 
       <AsidePanel label="Sidebar" class="hidden lg:block" transition:persist>
-        <Sidebar nav={nav} currentHref={currentHref} client:idle />
+        <Sidebar nav={nav} currentHref={currentHref} />
       </AsidePanel>
 
       <main class="panel flex-1 min-w-0">

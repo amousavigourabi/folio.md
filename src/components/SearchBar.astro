@@ -1,0 +1,218 @@
+---
+import { Search } from "lucide-react";
+---
+
+<div
+  data-search
+  class="relative w-72 sm:w-[28rem] max-sm:w-auto max-sm:flex-1 max-sm:mx-3"
+>
+  <label
+    for="site-search"
+    class="flex items-center gap-3 rounded-2xl bg-white dark:bg-slate-900 border border-neutral-200 dark:border-neutral-700 shadow-sm px-4 h-12 cursor-text"
+  >
+    <span class="sr-only">Search</span>
+    <Search
+      aria-hidden="true"
+      className="w-5 h-5 shrink-0 text-neutral-400 dark:text-neutral-500"
+    />
+    <input
+      id="site-search"
+      name="q"
+      role="combobox"
+      type="search"
+      placeholder="Search…"
+      aria-label="Search documentation"
+      aria-expanded="false"
+      aria-autocomplete="list"
+      aria-controls="search-results"
+      class="flex-1 min-w-0 bg-transparent text-base text-neutral-900 dark:text-neutral-100
+             placeholder:text-neutral-400 dark:placeholder:text-neutral-500
+             outline-none"
+    />
+  </label>
+
+  <div
+    id="search-results"
+    role="listbox"
+    tabindex="-1"
+    aria-label="Search results"
+    hidden
+    class="absolute top-full mt-2 w-full p-1 z-50 max-h-80 overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-neutral-200 dark:border-neutral-700 shadow-lg"
+  >
+  </div>
+</div>
+
+<script>
+  import Fuse from "fuse.js";
+  import { navigate } from "astro:transitions/client";
+
+  interface SearchEntry {
+    slug: string;
+    title: string;
+    description: string;
+  }
+
+  const ACTIVE = "search-result-active";
+  const IDLE = "hover:bg-black/[0.04] dark:hover:bg-white/[0.05]";
+
+  let indexPromise: Promise<Fuse<SearchEntry>> | null = null;
+  let results: SearchEntry[] = [];
+  let activeIndex = -1;
+  let open = false;
+
+  // The search box lives in the persisted header, so these elements are stable.
+  const root = () => document.querySelector<HTMLElement>("[data-search]");
+  const input = () => document.getElementById("site-search") as HTMLInputElement | null;
+  const listbox = () => document.getElementById("search-results");
+
+  /** Fetches the index the first time the box is used. */
+  function loadIndex(): Promise<Fuse<SearchEntry>> {
+    indexPromise ??= fetch("/search-index.json")
+      .then((r) => r.json() as Promise<SearchEntry[]>)
+      .then(
+        (entries) =>
+          new Fuse(entries, {
+            keys: [
+              { name: "title", weight: 0.7 },
+              { name: "description", weight: 0.3 },
+            ],
+            threshold: 0.4,
+          }),
+      )
+      .catch((err) => {
+        indexPromise = null; // allow a retry on the next focus
+        throw err;
+      });
+    return indexPromise;
+  }
+
+  function render() {
+    const box = input();
+    const list = listbox();
+    if (!box || !list) return;
+
+    list.hidden = !open;
+    box.setAttribute("aria-expanded", String(open));
+    if (activeIndex >= 0) box.setAttribute("aria-activedescendant", `search-option-${activeIndex}`);
+    else box.removeAttribute("aria-activedescendant");
+
+    list.replaceChildren(
+      ...(open ? results : []).map((entry, i) => {
+        const option = document.createElement("button");
+        option.type = "button";
+        option.id = `search-option-${i}`;
+        option.setAttribute("role", "option");
+        option.tabIndex = -1;
+        option.dataset.index = String(i);
+        option.setAttribute("aria-selected", String(i === activeIndex));
+        option.className = `block w-full text-left px-3 py-2.5 rounded-xl transition-colors cursor-pointer ${
+          i === activeIndex ? ACTIVE : IDLE
+        }`;
+
+        const title = document.createElement("p");
+        title.className = "text-sm font-medium text-neutral-900 dark:text-neutral-100 leading-snug";
+        title.textContent = entry.title;
+        option.append(title);
+
+        if (entry.description) {
+          const description = document.createElement("p");
+          description.className =
+            "text-xs text-neutral-500 dark:text-neutral-400 mt-0.5 leading-snug line-clamp-1";
+          description.textContent = entry.description;
+          option.append(description);
+        }
+        return option;
+      }),
+    );
+  }
+
+  function close() {
+    open = false;
+    activeIndex = -1;
+    render();
+  }
+
+  function reset() {
+    results = [];
+    const box = input();
+    if (box) box.value = "";
+    close();
+  }
+
+  function go(entry: SearchEntry) {
+    reset();
+    navigate(`/${entry.slug}`);
+  }
+
+  async function search() {
+    const box = input();
+    if (!box) return;
+    const query = box.value;
+    activeIndex = -1;
+
+    if (!query.trim()) {
+      results = [];
+      close();
+      return;
+    }
+
+    const fuse = await loadIndex().catch(() => null);
+    if (!fuse || box.value !== query) return; // a newer keystroke has taken over
+    results = fuse.search(query).map((r) => r.item);
+    open = results.length > 0;
+    render();
+  }
+
+  // Module scripts run once, even with ClientRouter. Delegated listeners on
+  // `document` survive page swaps, so they must not be torn down on navigation.
+  document.addEventListener("input", (e) => {
+    if ((e.target as Element).id === "site-search") void search();
+  });
+
+  document.addEventListener("focusin", (e) => {
+    if ((e.target as Element).id === "site-search") void loadIndex().catch(() => {});
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (!open) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      activeIndex = Math.min(activeIndex + 1, results.length - 1);
+      render();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      activeIndex = Math.max(activeIndex - 1, -1);
+      render();
+    } else if (e.key === "Enter" && activeIndex >= 0) {
+      e.preventDefault();
+      go(results[activeIndex]);
+    } else if (e.key === "Escape") {
+      close();
+      input()?.blur();
+    }
+  });
+
+  // Close when clicking elsewhere. Results use mousedown (with preventDefault) so
+  // the input keeps focus and a click on a result registers before any blur.
+  document.addEventListener("mousedown", (e) => {
+    const target = e.target as Element;
+    const option = target.closest<HTMLElement>('#search-results [role="option"]');
+    if (option) {
+      e.preventDefault();
+      go(results[Number(option.dataset.index)]);
+    } else if (open && !root()?.contains(target)) {
+      close();
+    }
+  });
+
+  document.addEventListener("mouseover", (e) => {
+    const option = (e.target as Element).closest<HTMLElement>('#search-results [role="option"]');
+    const index = option ? Number(option.dataset.index) : -1;
+    if (option && index !== activeIndex) {
+      activeIndex = index;
+      render();
+    }
+  });
+
+  document.addEventListener("astro:after-swap", reset);
+</script>
