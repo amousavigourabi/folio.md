@@ -4,8 +4,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   resolve: {
     alias: {
-      "@": resolve(__dirname, "src"),
-      "@root": resolve(__dirname),
+      "@": resolve(import.meta.dirname, "src"),
+      "@root": resolve(import.meta.dirname),
     },
   },
   test: {
