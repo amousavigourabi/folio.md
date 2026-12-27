@@ -4,15 +4,15 @@ import config from "@root/folio.config";
 import ClientRouter from "astro/components/ClientRouter.astro";
 import { ChevronLeft, ChevronRight, Pencil } from "lucide-react";
 import AsidePanel from "@/components/AsidePanel.astro";
-import { CookieBanner } from "@/components/CookieBanner";
+import CookieBanner from "@/components/CookieBanner.astro";
 import CopyCodeButton from "@/components/CopyCodeButton.astro";
 import MermaidZoom from "@/components/MermaidZoom.astro";
 import { MobileMenuButton } from "@/components/MobileMenuButton";
 import { type IconName, iconNames, NavIcon } from "@/components/NavIcon";
 import { SearchBar } from "@/components/SearchBar";
 import { Sidebar } from "@/components/Sidebar";
-import { TableOfContents } from "@/components/TableOfContents";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import TableOfContents from "@/components/TableOfContents.astro";
+import ThemeToggle from "@/components/ThemeToggle.astro";
 import type { Crumb, Heading, NavNode, NavPage } from "@/lib/nav";
 import { articleSchema, breadcrumbSchema, websiteSchema } from "@/lib/schema";
 
@@ -253,7 +253,7 @@ const htmlStyle = `--bg-light: ${bgLight}; --bg-dark: ${bgDark}; --scrim-light: 
           );
         })}
         {darkMode && lightMode
-          ? <ThemeToggle client:idle />
+          ? <ThemeToggle />
           : <div aria-hidden="true" class="hidden lg:block w-9" />
         }
       </div>
@@ -261,7 +261,7 @@ const htmlStyle = `--bg-light: ${bgLight}; --bg-dark: ${bgDark}; --scrim-light: 
 
     <CopyCodeButton />
     <MermaidZoom />
-    {config.gaId && <CookieBanner gaId={config.gaId} client:only="react" transition:persist />}
+    {config.gaId && <CookieBanner gaId={config.gaId} />}
     <div class="flex gap-4">
 
       <AsidePanel label="Sidebar" class="hidden lg:block" transition:persist>
@@ -340,7 +340,7 @@ const htmlStyle = `--bg-light: ${bgLight}; --bg-dark: ${bgDark}; --scrim-light: 
 
       {tocHeadings.length > 0 && (
         <AsidePanel label="On this page" class="hidden xl:block">
-          <TableOfContents headings={tocHeadings} client:visible />
+          <TableOfContents headings={tocHeadings} />
         </AsidePanel>
       )}
 
