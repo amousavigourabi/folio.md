@@ -16,7 +16,7 @@ jobs:
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2
       - run: bun install
-      - run: bunx playwright install
+      - run: bunx playwright install --with-deps chromium
       - run: bun run build
       - uses: actions/upload-pages-artifact@v5
         with:
