@@ -2,6 +2,78 @@ import { defineFolioConfig } from "@root/folio.config";
 import { describe, expect, it } from "vitest";
 import { articleSchema, breadcrumbSchema, websiteSchema } from "./schema";
 
+const base = {
+  name: "Test Site",
+  description: "A test site.",
+  siteUrl: "https://example.com",
+};
+
+describe("defineFolioConfig", () => {
+  it("fills every default for a minimal config", () => {
+    expect(defineFolioConfig(base)).toEqual({
+      ...base,
+      contentDir: "./docs",
+      lang: "en",
+      pagination: true,
+      light: {
+        enabled: true,
+        gradient: { from: "#c7d2fe", to: "#ddd6fe" },
+      },
+      dark: {
+        enabled: false,
+        gradient: { from: "#020617", to: "#1e1b4b" },
+      },
+      vale: { minErrorLevel: "error" },
+    });
+  });
+
+  it("fills only the missing half of a partial gradient", () => {
+    const c = defineFolioConfig({
+      ...base,
+      dark: { enabled: true, gradient: { from: "#000" } },
+    });
+    expect(c.dark).toEqual({
+      enabled: true,
+      gradient: { from: "#000", to: "#1e1b4b" },
+    });
+    expect(c.light.enabled).toBe(true);
+  });
+
+  it("keeps vale defaults when only accept is given", () => {
+    expect(
+      defineFolioConfig({ ...base, vale: { accept: ["x"] } }).vale,
+    ).toEqual({ minErrorLevel: "error", accept: ["x"] });
+  });
+
+  it("normalises seo.locale underscores to hyphens", () => {
+    expect(
+      defineFolioConfig({ ...base, seo: { locale: "en_GB" } }).seo?.locale,
+    ).toBe("en-GB");
+  });
+
+  it.each([
+    ["https://example.com/", "https://example.com"],
+    ["https://example.com/docs/", "https://example.com/docs"],
+    ["https://example.com", "https://example.com"],
+  ])("normalises siteUrl %s to %s", (input, expected) => {
+    expect(defineFolioConfig({ ...base, siteUrl: input }).siteUrl).toBe(
+      expected,
+    );
+  });
+
+  it.each([
+    ["siteUrl", { siteUrl: "ftp://example.com" }, "siteUrl"],
+    ["siteUrl", { siteUrl: "not a url" }, "siteUrl"],
+    ["name", { name: "" }, "name"],
+    ["accentHue", { accentHue: 361 }, "accentHue"],
+    ["vale level", { vale: { minErrorLevel: "fatal" as never } }, "vale"],
+  ])("rejects invalid %s", (_label, override, path) => {
+    expect(() => defineFolioConfig({ ...base, ...override })).toThrow(
+      new RegExp(`Invalid folio.config.ts:[\\s\\S]*${path}`),
+    );
+  });
+});
+
 const minConfig = defineFolioConfig({
   name: "Test Site",
   description: "A test site.",

@@ -5,7 +5,7 @@ import { getIndexablePages } from "@/lib/docs";
 export const prerender = true;
 
 export const GET: APIRoute = async () => {
-  const base = config.siteUrl.replace(/\/$/, "");
+  const base = config.siteUrl;
   const pages = await getIndexablePages();
 
   const urls = pages.map(({ href, modified }) => {

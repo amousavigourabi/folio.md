@@ -1,5 +1,6 @@
 import { z } from "astro/zod";
 import { iconNames } from "./src/lib/iconNames";
+import { valeAccept } from "./vale-accept";
 
 const LIGHT_GRADIENT_DEFAULT = { from: "#c7d2fe", to: "#ddd6fe" } as const;
 const DARK_GRADIENT_DEFAULT = { from: "#020617", to: "#1e1b4b" } as const;
@@ -7,14 +8,10 @@ const DARK_GRADIENT_DEFAULT = { from: "#020617", to: "#1e1b4b" } as const;
 const GradientSchema = (defaults: { from: string; to: string }) =>
   z
     .object({
-      from: z.string().optional(),
-      to: z.string().optional(),
+      from: z.string().default(defaults.from),
+      to: z.string().default(defaults.to),
     })
-    .optional()
-    .transform((g) => ({
-      from: g?.from ?? defaults.from,
-      to: g?.to ?? defaults.to,
-    }));
+    .prefault({});
 
 const FolioConfigSchema = z.object({
   name: z.string().min(1),
@@ -26,10 +23,11 @@ const FolioConfigSchema = z.object({
     .url()
     .refine((url) => url.startsWith("http://") || url.startsWith("https://"), {
       message: "siteUrl must start with http:// or https://",
-    }),
+    })
+    .transform((url) => url.replace(/\/$/, "")),
   light: z
     .object({
-      enabled: z.boolean().optional(),
+      enabled: z.boolean().default(true),
       gradient: GradientSchema(LIGHT_GRADIENT_DEFAULT),
       icons: z
         .object({
@@ -38,15 +36,10 @@ const FolioConfigSchema = z.object({
         })
         .optional(),
     })
-    .optional()
-    .transform((l) => ({
-      enabled: l?.enabled ?? true,
-      gradient: l?.gradient ?? LIGHT_GRADIENT_DEFAULT,
-      icons: l?.icons,
-    })),
+    .prefault({}),
   dark: z
     .object({
-      enabled: z.boolean().optional(),
+      enabled: z.boolean().default(false),
       gradient: GradientSchema(DARK_GRADIENT_DEFAULT),
       icons: z
         .object({
@@ -54,12 +47,7 @@ const FolioConfigSchema = z.object({
         })
         .optional(),
     })
-    .optional()
-    .transform((d) => ({
-      enabled: d?.enabled ?? false,
-      gradient: d?.gradient ?? DARK_GRADIENT_DEFAULT,
-      icons: d?.icons,
-    })),
+    .prefault({}),
   seo: z
     .object({
       locale: z
@@ -103,7 +91,7 @@ const FolioConfigSchema = z.object({
         .default("error"),
       accept: z.array(z.string()).optional(),
     })
-    .default({ minErrorLevel: "error" }),
+    .prefault({}),
 });
 
 export type FolioConfig = z.infer<typeof FolioConfigSchema>;
@@ -136,50 +124,7 @@ const raw = {
     base: "https://github.com/amousavigourabi/folio.md/edit/master/src/content/docs",
   },
   gaId: "G-B42W3W5WP3",
-  vale: {
-    accept: [
-      "[Aa]llowlists?",
-      "[Aa]ntipatterns?",
-      "APIs?",
-      "ARIA",
-      "Astro",
-      "Atour Mousavi Gourabi",
-      "[Aa]utolinks?",
-      "[Bb]lockquotes?",
-      "[Cc]allouts?",
-      "[Bb]ooleans?",
-      "CDN",
-      "CMP",
-      "[Dd]ev",
-      "[Ll]efthook",
-      "GDPR",
-      "GitHub",
-      "GitLab",
-      "ISC",
-      "Lucide",
-      "MDX",
-      "MIT",
-      "MPL",
-      "[Nn]avbar",
-      "Panzoom",
-      "nginx",
-      "npm",
-      "Globby",
-      "Open Graph",
-      "[Pp]repend(ed|s|ing)?",
-      "px",
-      "[Ss]caffold(ed|s|ing)?",
-      "SEO",
-      "Shiki",
-      "[Ss]ubpaths?",
-      "[Ss]uperset",
-      "[Ss]trikethroughs?",
-      "tsx",
-      "[Vv]alidators?",
-      "Vitest",
-      "VPS",
-    ],
-  },
+  vale: { accept: valeAccept },
 } satisfies z.input<typeof FolioConfigSchema>;
 
 export default defineFolioConfig(raw);
