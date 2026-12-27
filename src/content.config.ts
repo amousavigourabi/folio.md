@@ -1,6 +1,6 @@
 import { defineCollection, z } from "astro:content";
-import config from "@root/folio.config";
 import { glob } from "astro/loaders";
+import { contentDir } from "./lib/contentDir";
 import { iconNames } from "./lib/iconNames";
 import { SECTION_SENTINEL } from "./lib/nav";
 import { slugify, slugifyId } from "./lib/slugify";
@@ -8,7 +8,7 @@ import { slugify, slugifyId } from "./lib/slugify";
 const docs = defineCollection({
   loader: glob({
     pattern: "**/*.mdx",
-    base: config.contentDir,
+    base: contentDir,
     generateId: ({ entry }) => {
       const withoutExt = entry.replace(/\.[^.]+$/, "");
       const segments = withoutExt.split("/");

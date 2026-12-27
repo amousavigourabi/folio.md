@@ -93,7 +93,7 @@ function runInit() {
   } else {
     writeFileSync(
       configDest,
-      `import { defineFolioConfig } from "folio-md/types";
+      `import { defineFolioConfig } from "foliomd/types";
 
 export default defineFolioConfig({
   name: "My Docs",

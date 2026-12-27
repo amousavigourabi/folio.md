@@ -19,6 +19,7 @@ export function buildGitDateMap(contentDir: string): Map<string, GitDates> {
     const root = realpathSync(
       execSync("git rev-parse --show-toplevel", {
         encoding: "utf-8",
+        stdio: ["ignore", "pipe", "ignore"], // no "fatal: not a git repository" noise
         cwd: path.isAbsolute(contentDir) ? contentDir : undefined,
       }).trim(),
     );

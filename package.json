@@ -29,7 +29,7 @@
     "check": "bun run lint && tsc",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "postinstall": "lefthook install"
+    "prepare": "lefthook install"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",
@@ -72,10 +72,6 @@
   "overrides": {
     "@vitejs/plugin-react": "^6.0.3"
   },
-  "ignoreScripts": [
-    "sharp",
-    "unrs-resolver"
-  ],
   "trustedDependencies": [
     "sharp",
     "unrs-resolver"

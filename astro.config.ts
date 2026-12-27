@@ -13,15 +13,15 @@ import remarkDirective from "remark-directive";
 import remarkCallout from "./src/lib/remarkCallout";
 import rehypeMermaidDual from "./src/lib/rehypeMermaidDual";
 import rehypeCodeHeader from "./src/lib/rehypeCodeHeader";
-import rehypeHeadingClasses from "./src/lib/rehypeHeadingClasses";
 import rehypeHeadingOrder from "./src/lib/rehypeHeadingOrder";
-import rehypeCodeLanguage from "./src/lib/rehypeCodeLanguage";
 import rehypeTaskListWrap from "./src/lib/rehypeTaskListWrap";
 import rehypePrettyCode from "rehype-pretty-code";
 import rehypeSlug from "./src/lib/rehypeSlug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 
 const pkgDir = fileURLToPath(new URL(".", import.meta.url));
+// FOLIO_ROOT is the consumer project (set by the CLI); default to this package for local dev.
+const projectRoot = process.env.FOLIO_ROOT ?? pkgDir;
 const contentDir = process.env.FOLIO_CONTENT_DIR ?? path.resolve(pkgDir, folioConfig.contentDir);
 
 function findMdFiles(dir: string): string[] {
@@ -81,11 +81,9 @@ function noPlainMdFiles(): import("astro").AstroIntegration {
 
 export default defineConfig({
   redirects: buildRedirects(contentDir),
-  outDir: "./dist",
+  outDir: path.join(projectRoot, "dist"),
   compressHTML: true,
-  publicDir: process.env.FOLIO_ROOT
-    ? path.join(process.env.FOLIO_ROOT, "public")
-    : path.join(pkgDir, "public"),
+  publicDir: path.join(projectRoot, "public"),
   integrations: [
     stripHtmlComments(),
     noPlainMdFiles(),
@@ -99,15 +97,13 @@ export default defineConfig({
         rehypeMermaidDual,
         rehypeSlug,
         rehypeHeadingOrder,
-        rehypeHeadingClasses,
         rehypeTaskListWrap,
         [rehypeAutolinkHeadings, {
           behavior: "prepend",
           properties: { className: ["mdx-heading-anchor"], ariaLabel: "Link to this section", ariaHidden: "true", dataHeadingAnchor: "true" },
           content: [],
         }],
-        rehypeCodeLanguage,
-        [rehypePrettyCode, { themes: { light: "github-light", dark: "github-dark" } }],
+        [rehypePrettyCode, { themes: { light: "github-light", dark: "github-dark" }, defaultLang: { block: "text" } }],
         rehypeCodeHeader,
       ],
     }),
@@ -116,10 +112,12 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     resolve: {
-      alias: {
-        "@": path.join(pkgDir, "src"),
-        "@root": pkgDir,
-      },
+      alias: [
+        { find: "@", replacement: path.join(pkgDir, "src") },
+        // The site config comes from the consumer project; everything else from this package.
+        { find: "@root/folio.config", replacement: path.join(projectRoot, "folio.config.ts") },
+        { find: "@root", replacement: pkgDir },
+      ],
     },
   },
 });

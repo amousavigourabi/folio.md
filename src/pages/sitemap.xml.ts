@@ -1,5 +1,6 @@
 import config from "@root/folio.config";
 import type { APIRoute } from "astro";
+import { contentDir } from "@/lib/contentDir";
 import { getDocs, isIndexablePage } from "@/lib/docs";
 import { buildGitDateMap } from "@/lib/gitDates";
 import { idToHref } from "@/lib/nav";
@@ -9,7 +10,7 @@ export const prerender = true;
 export const GET: APIRoute = async () => {
   const base = config.siteUrl.replace(/\/$/, "");
   const docs = await getDocs();
-  const gitDates = buildGitDateMap(config.contentDir);
+  const gitDates = buildGitDateMap(contentDir);
 
   const urls = docs.filter(isIndexablePage).map((doc) => {
     const path = idToHref(doc.id);

@@ -4,6 +4,7 @@ import path from "node:path";
 import config from "@root/folio.config";
 import { mdxComponents } from "@/components/mdx/index";
 import DocLayout from "@/layouts/DocLayout.astro";
+import { contentDir } from "@/lib/contentDir";
 import { getDocs, isContentPage } from "@/lib/docs";
 import { buildGitDateMap } from "@/lib/gitDates";
 import type { Crumb, NavNode, NavPage } from "@/lib/nav";
@@ -18,8 +19,7 @@ import { calcReadingTime } from "@/lib/readingTime";
 export async function getStaticPaths() {
   const allDocs = await getDocs();
   const pages = allDocs.filter(isContentPage);
-  const gitDates = buildGitDateMap(config.contentDir);
-  const contentDirAbs = path.resolve(config.contentDir);
+  const gitDates = buildGitDateMap(contentDir);
   const nav = buildNavTree(allDocs);
   const breadcrumbMap = buildBreadcrumbMap(nav);
   const pageList = buildPageList(nav);
@@ -30,7 +30,7 @@ export async function getStaticPaths() {
     const next =
       pageIndex < pageList.length - 1 ? pageList[pageIndex + 1] : null;
     const originalPath = entry.filePath
-      ? path.relative(contentDirAbs, entry.filePath)
+      ? path.relative(contentDir, entry.filePath)
       : undefined;
     const editUrl =
       config.editLink?.base && originalPath
