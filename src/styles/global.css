@@ -110,12 +110,12 @@ html {
   }
 }
 
-/* MDX prose components: class form (MDX files) + descendant form (.md files) */
+/* MDX prose: styled via descendant selectors under .mdx-content */
+/* .mdx-a is also used directly by 404.astro */
 .mdx-a,
 .mdx-content a:not(.mdx-heading-anchor) {
   @apply text-blue-600 dark:text-blue-400 underline underline-offset-4 hover:text-blue-800 dark:hover:text-blue-300 transition-colors;
 }
-.mdx-blockquote,
 .mdx-content blockquote {
   @apply my-5 px-4 py-3 not-italic rounded-r-lg [&>p:last-child]:mb-0 border-l-4 text-neutral-700 dark:text-neutral-300;
   border-color: oklch(68% 0.18 var(--accent-h));
@@ -137,11 +137,9 @@ html {
     color: oklch(80% 0.13 var(--accent-h));
   }
 }
-.mdx-p,
 .mdx-content p {
   @apply leading-7 text-neutral-800 dark:text-neutral-300 mb-4;
 }
-.mdx-hr,
 .mdx-content hr {
   @apply my-8 border-neutral-200 dark:border-neutral-700;
 }
@@ -151,31 +149,21 @@ html {
   @apply overflow-x-auto my-6 rounded-xl border border-neutral-200 dark:border-neutral-700;
   overscroll-behavior-x: contain;
 }
-.mdx-content table:not(.mdx-table) {
-  @apply block overflow-x-auto my-6 rounded-xl border border-neutral-200 dark:border-neutral-700 w-full border-collapse text-sm;
-  overscroll-behavior-x: contain;
-}
-.mdx-table,
 .mdx-content table {
   @apply w-full border-collapse text-sm;
 }
-.mdx-thead,
 .mdx-content thead {
   @apply bg-black/[0.03] dark:bg-neutral-800;
 }
-.mdx-tbody,
 .mdx-content tbody {
   @apply divide-y divide-neutral-200 dark:divide-neutral-700;
 }
-.mdx-tbody .mdx-tr,
 .mdx-content tbody tr {
   @apply transition-colors hover:bg-black/[0.03] dark:hover:bg-neutral-800;
 }
-.mdx-th,
 .mdx-content th {
   @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 border-b border-neutral-200 dark:border-neutral-700;
 }
-.mdx-td,
 .mdx-content td {
   @apply px-4 py-3 text-neutral-700 dark:text-neutral-300;
 }
@@ -224,30 +212,24 @@ html {
 }
 
 /* MDX lists */
-.mdx-ul,
 .mdx-content ul {
   @apply my-4 ml-6 list-disc space-y-1.5 text-neutral-800 dark:text-neutral-300;
 }
-.mdx-ol,
 .mdx-content ol {
   @apply my-4 ml-6 list-decimal space-y-1.5 text-neutral-800 dark:text-neutral-300;
 }
-.mdx-li,
 .mdx-content li {
   @apply leading-7 pl-1;
 }
 /* Task list */
 /* Selected via :has() because Astro does not forward remark-gfm's task-list classes to the list components. */
-.mdx-ul:has(> li > input[type="checkbox"]),
 .mdx-content ul:has(> li > input[type="checkbox"]) {
   @apply list-none ml-0;
 }
-.mdx-li:has(> input[type="checkbox"]),
 .mdx-content li:has(> input[type="checkbox"]) {
   @apply flex items-start gap-2.5 pl-0;
 }
 
-.mdx-li > input[type="checkbox"],
 .mdx-content li > input[type="checkbox"] {
   appearance: none;
   -webkit-appearance: none;
@@ -256,7 +238,6 @@ html {
     background 150ms,
     border-color 150ms;
 }
-.mdx-li > input[type="checkbox"]:checked,
 .mdx-content li > input[type="checkbox"]:checked {
   background-color: oklch(56% 0.22 var(--accent-h));
   border-color: oklch(56% 0.22 var(--accent-h));

@@ -1,16 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { H1, H2, H3, H4, H5, H6 } from "./Heading";
+import { H2, H3, H4, H5, H6 } from "./Heading";
 
 const render = (el: React.ReactElement) => renderToStaticMarkup(el);
 
-describe("heading exports", () => {
-  it("H1 renders <h1> with mdx-h1 styles", () => {
-    const html = render(<H1>text</H1>);
-    expect(html).toMatch(/^<h1[ >]/);
-    expect(html).toContain("mdx-h1");
-  });
-
+describe("heading exports (h1 is never mapped: the page title is the h1)", () => {
   it("H2 renders <h2> with mdx-h1 styles", () => {
     const html = render(<H2>text</H2>);
     expect(html).toMatch(/^<h2[ >]/);
