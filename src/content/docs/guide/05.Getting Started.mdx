@@ -36,7 +36,7 @@ This creates the following, skipping any that already exist:
 The scaffolded `folio.config.ts` looks like this:
 
 ```ts title="folio.config.ts"
-import { defineFolioConfig } from "folio-md/types";
+import { defineFolioConfig } from "foliomd/types";
 
 export default defineFolioConfig({
   name: "My Docs",
@@ -58,7 +58,7 @@ yarn folio:dev       # yarn
 
 Opens a dev server at `http://localhost:4321`. folio.md picks up changes to your `.mdx` files instantly.
 
-Under the hood this runs `astro dev` inside the folio-md package directory, pointed at your `folio.config.ts` for all paths.
+Under the hood this runs `astro dev` inside the `foliomd` package directory, pointed at your `folio.config.ts` for all paths.
 
 # Add content
 

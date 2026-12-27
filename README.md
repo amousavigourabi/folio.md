@@ -45,7 +45,7 @@ To contribute to folio.md, install [Bun](https://bun.sh) ≥ 1.1 and clone the r
 
 ```bash
 git clone https://github.com/amousavigourabi/folio.md.git
-cd folio-md
+cd folio.md
 bun install
 bun run dev
 ```
