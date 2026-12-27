@@ -1,0 +1,25 @@
+---
+import type { Crumb } from "@/lib/nav";
+
+interface Props {
+  crumbs: Crumb[];
+}
+
+const { crumbs } = Astro.props;
+const last = crumbs.at(-1);
+const parents = crumbs.slice(0, -1);
+---
+
+{last && (
+  <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-sm text-neutral-400 dark:text-neutral-500">
+    <span>~</span>
+    {parents.map((crumb) => (
+      <>
+        <span aria-hidden="true">/</span>
+        <span>{crumb.label}</span>
+      </>
+    ))}
+    <span aria-hidden="true">/</span>
+    <span class="text-neutral-600 dark:text-neutral-300 font-medium">{last.label}</span>
+  </nav>
+)}

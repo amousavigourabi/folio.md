@@ -1,0 +1,18 @@
+---
+import config from "@root/folio.config";
+
+interface Props {
+  /** Tailwind size classes, e.g. "h-6 w-6" */
+  size: string;
+}
+
+const { size } = Astro.props;
+
+// Each icon is only rendered when the config sets a custom favicon for that mode.
+const light = config.light.enabled ? config.light.icons?.favicon : undefined;
+const dark = config.dark.enabled ? config.dark.icons?.favicon : undefined;
+const both = config.light.enabled && config.dark.enabled;
+---
+
+{light && <img src={light} alt="" aria-hidden="true" class={`${size} shrink-0${both ? " dark:hidden" : ""}`} />}
+{dark && <img src={dark} alt="" aria-hidden="true" class={`${size} shrink-0${both ? " hidden dark:block" : ""}`} />}

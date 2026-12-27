@@ -1,0 +1,21 @@
+---
+import config from "@root/folio.config";
+
+const { footer } = config;
+const links = footer?.links ?? [];
+---
+
+{footer && (footer.text || links.length > 0) && (
+  <footer class="flex items-center justify-between gap-4 px-4 py-3 text-sm text-neutral-400 dark:text-neutral-500">
+    {footer.text ? <span>{footer.text}</span> : <span />}
+    {links.length > 0 && (
+      <nav aria-label="Footer links" class="flex items-center gap-4">
+        {links.map((link) => (
+          <a href={link.href} class="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">
+            {link.label}
+          </a>
+        ))}
+      </nav>
+    )}
+  </footer>
+)}

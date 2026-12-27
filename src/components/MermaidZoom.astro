@@ -1,110 +1,106 @@
 ---
-import { X } from "lucide-react";
 ---
 
-<div
+{/* Native modal dialog: showModal() gives us Escape, focus trapping, an inert background and ::backdrop. The dialog fills the viewport so a click on its own surface (outside the box) is an overlay click. */}
+<dialog
   id="mermaid-modal"
-  role="dialog"
-  aria-modal="true"
   aria-label="Enlarged diagram"
-  hidden
   transition:persist
+  class="fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden overscroll-contain bg-transparent p-6 sm:p-16
+         open:flex items-center justify-center backdrop:bg-black/55 backdrop:backdrop-blur-sm"
 >
-  <div class="mermaid-modal-overlay" id="mermaid-modal-backdrop">
-    <button
-      id="mermaid-modal-close"
-      class="mermaid-modal-close"
-      aria-label="Close enlarged diagram"
+  <button
+    type="button"
+    id="mermaid-modal-close"
+    class="mermaid-modal-close"
+    aria-label="Close enlarged diagram"
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
     >
-      <X size={16} aria-hidden="true" />
-    </button>
-    <div class="mermaid-modal-box" id="mermaid-modal-box"></div>
-  </div>
-</div>
+      <path d="M18 6 6 18"></path>
+      <path d="m6 6 12 12"></path>
+    </svg>
+  </button>
+  <div class="mermaid-modal-box" id="mermaid-modal-box"></div>
+</dialog>
 
 <script>
   import Panzoom, { type PanzoomObject } from "@panzoom/panzoom";
 
   let pz: PanzoomObject | null = null;
+
+  const modal = () => document.getElementById("mermaid-modal") as HTMLDialogElement | null;
+  const box = () => document.getElementById("mermaid-modal-box");
+
   function openModal(source: SVGElement) {
-    const modal = document.getElementById("mermaid-modal") as HTMLElement | null;
-    const box = document.getElementById("mermaid-modal-box");
-    if (!modal || !box) return;
+    const dialog = modal();
+    const container = box();
+    if (!dialog || !container) return;
 
     const clone = source.cloneNode(true) as SVGElement;
     clone.removeAttribute("width");
     clone.removeAttribute("height");
     clone.removeAttribute("style");
 
-    box.querySelector(".mermaid-pan-target")?.remove();
+    container.querySelector(".mermaid-pan-target")?.remove();
     const wrapper = document.createElement("div");
     wrapper.className = "mermaid-pan-target";
     wrapper.appendChild(clone);
-    box.appendChild(wrapper);
+    container.appendChild(wrapper);
 
     pz?.destroy();
     pz = Panzoom(wrapper, { minScale: 0.25, maxScale: 8, canvas: true, cursor: "" });
 
-    modal.hidden = false;
+    if (!dialog.open) dialog.showModal();
   }
 
-  function closeModal() {
-    const modal = document.getElementById("mermaid-modal") as HTMLElement | null;
-    if (modal) modal.hidden = true;
-  }
+  // Module scripts run once, even with ClientRouter. Delegated listeners on
+  // `document` keep working across page swaps, so nothing needs re-wiring.
+  document.addEventListener("click", (e) => {
+    const target = e.target as Element;
 
-  function init() {
-    const overlay = document.getElementById("mermaid-modal-backdrop");
-    const box = document.getElementById("mermaid-modal-box");
-    if (!overlay || !box) return;
-
-    if (!overlay.dataset.wired) {
-      overlay.dataset.wired = "1";
-
-      document.getElementById("mermaid-modal-close")
-        ?.addEventListener("click", closeModal);
-
-      overlay.addEventListener("click", (e) => {
-        if ((e.target as HTMLElement) === overlay) closeModal();
-      });
-
-      document.addEventListener("keydown", (e) => {
-        const modal = document.getElementById("mermaid-modal") as HTMLElement | null;
-        if (e.key === "Escape" && modal && !modal.hidden) closeModal();
-      });
-
-      box.addEventListener("wheel", (e) => {
-        if (!pz) return;
-        e.preventDefault();
-        if (e.ctrlKey || e.metaKey) {
-          pz.zoomWithWheel(e);
-        } else {
-          const { x, y } = pz.getPan();
-          pz.pan(x - e.deltaX, y - e.deltaY);
-        }
-      }, { passive: false });
-
-      box.addEventListener("dblclick", () => {
-        if (!pz) return;
-        pz.zoom(1, { animate: true });
-        pz.pan(0, 0, { animate: true });
-      });
+    const zoom = target.closest("[data-mermaid-zoom]");
+    if (zoom) {
+      const isDark = document.documentElement.classList.contains("dark");
+      const source = zoom
+        .closest(".mermaid-dual")
+        ?.querySelector<SVGElement>(isDark ? ".mermaid-dark svg" : ".mermaid-light svg");
+      if (source) openModal(source);
+      return;
     }
 
-    document.querySelectorAll<HTMLElement>("[data-mermaid-zoom]").forEach((btn) => {
-      if (btn.dataset.wired) return;
-      btn.dataset.wired = "1";
-      btn.addEventListener("click", () => {
-        const dual = btn.closest<HTMLElement>(".mermaid-dual");
-        if (!dual) return;
-        const isDark = document.documentElement.classList.contains("dark");
-        const source = dual.querySelector<SVGElement>(
-          isDark ? ".mermaid-dark svg" : ".mermaid-light svg",
-        );
-        if (source) openModal(source);
-      });
-    });
-  }
+    // The dialog fills the viewport, so a click on the dialog itself is outside the box.
+    if (target.closest("#mermaid-modal-close") || target === modal()) modal()?.close();
+  });
 
-  document.addEventListener("astro:page-load", init);
+  document.addEventListener(
+    "wheel",
+    (e) => {
+      if (!pz || !(e.target as Element).closest("#mermaid-modal-box")) return;
+      e.preventDefault();
+      if (e.ctrlKey || e.metaKey) {
+        pz.zoomWithWheel(e);
+      } else {
+        const { x, y } = pz.getPan();
+        pz.pan(x - e.deltaX, y - e.deltaY);
+      }
+    },
+    { passive: false },
+  );
+
+  document.addEventListener("dblclick", (e) => {
+    if (!pz || !(e.target as Element).closest("#mermaid-modal-box")) return;
+    pz.zoom(1, { animate: true });
+    pz.pan(0, 0, { animate: true });
+  });
 </script>
