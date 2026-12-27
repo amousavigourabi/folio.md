@@ -1,6 +1,6 @@
 import { getCollection } from "astro:content";
 import path from "node:path";
-import config from "@root/folio.config";
+import { contentDir } from "./contentDir";
 import { SECTION_SENTINEL } from "./nav";
 import { slugifyIdOrdered } from "./slugify";
 
@@ -39,5 +39,5 @@ function withSortKeys<T extends { id: string; filePath?: string }>(
 
 export async function getDocs() {
   const docs = await getCollection("docs");
-  return withSortKeys(docs, path.resolve(config.contentDir));
+  return withSortKeys(docs, contentDir);
 }

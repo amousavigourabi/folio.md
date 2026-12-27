@@ -1,23 +1,22 @@
 import config from "@root/folio.config";
 import type { APIRoute } from "astro";
+import { contentDir } from "@/lib/contentDir";
 import { getDocs, isIndexablePage } from "@/lib/docs";
 import { escapeXml } from "@/lib/escapeXml";
 import { buildGitDateMap } from "@/lib/gitDates";
-import { slugifyId } from "@/lib/slugify";
+import { idToHref } from "@/lib/nav";
 
 export const prerender = true;
 
 export const GET: APIRoute = async () => {
   const base = config.siteUrl.replace(/\/$/, "");
   const docs = await getDocs();
-  const gitDates = buildGitDateMap(config.contentDir);
+  const gitDates = buildGitDateMap(contentDir);
 
   const entries = docs
     .filter(isIndexablePage)
     .map((doc) => {
-      const slug = slugifyId(doc.id);
-      const path = slug === "index" ? "/" : `/${slug}`;
-      const url = `${base}${path}`;
+      const url = `${base}${idToHref(doc.id)}`;
       const modified = gitDates.get(doc.id)?.modified;
       const published = gitDates.get(doc.id)?.created;
       return { doc, url, modified, published };
