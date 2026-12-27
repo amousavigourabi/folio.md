@@ -4,8 +4,6 @@
 # build output
 /dist/
 /.astro/
-/.next/
-/out/
 /build
 /coverage
 

@@ -12,22 +12,32 @@ function collectText(node: AnyNode): string {
   return (node.children ?? []).map(collectText).join("");
 }
 
+const processor = unified().use(remarkParse).use(remarkGfm);
+
+/** Parses markdown once and returns both its unique links and heading slugs. */
+export function extractLinksAndHeadings(content: string): {
+  links: string[];
+  headings: string[];
+} {
+  const tree = processor.parse(content);
+  const links = new Set<string>();
+  const headings: string[] = [];
+  visit(tree, (node) => {
+    if (node.type === "link") links.add((node as { url: string }).url);
+    else if (node.type === "heading") {
+      const slug = slugify(collectText(node as AnyNode));
+      if (slug) headings.push(slug);
+    }
+  });
+  return { links: [...links], headings };
+}
+
 export function extractLinks(content: string): string[] {
-  const tree = unified().use(remarkParse).use(remarkGfm).parse(content);
-  const links: string[] = [];
-  visit(tree, "link", (node) => links.push((node as { url: string }).url));
-  return [...new Set(links)];
+  return extractLinksAndHeadings(content).links;
 }
 
 export function extractHeadings(content: string): string[] {
-  const tree = unified().use(remarkParse).use(remarkGfm).parse(content);
-  const headings: string[] = [];
-  visit(tree, "heading", (node) => {
-    const text = collectText(node as AnyNode);
-    const slug = slugify(text);
-    if (slug) headings.push(slug);
-  });
-  return headings;
+  return extractLinksAndHeadings(content).headings;
 }
 
 export function checkInternal(

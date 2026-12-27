@@ -1,16 +1,16 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { globby } from "globby";
-import { parseFrontmatter } from "../src/lib/parseFrontmatter";
+import { parseAlias, parseFrontmatter } from "../src/lib/parseFrontmatter";
 import { slugifyId } from "../src/lib/slugify";
 import {
   checkInternal,
-  extractHeadings,
-  extractLinks,
+  extractLinksAndHeadings,
   processPool,
 } from "./validate-links-utils";
 
 const ROOT = process.cwd();
+const FRONTMATTER_BLOCK_RE = /^---\r?\n[\s\S]*?\r?\n---/;
 const CONCURRENCY = 10;
 const TIMEOUT_MS = 8000;
 
@@ -19,22 +19,16 @@ const contentDir = process.env.FOLIO_CONTENT_DIR
   : path.join(ROOT, "src/content/docs");
 
 async function checkExternal(url: string): Promise<boolean> {
-  try {
-    const res = await fetch(url, {
-      method: "HEAD",
+  const attempt = (method: "HEAD" | "GET") =>
+    fetch(url, {
+      method,
       signal: AbortSignal.timeout(TIMEOUT_MS),
       headers: { "User-Agent": "docs-link-checker/1.0" },
     });
+  try {
+    const res = await attempt("HEAD");
     // Some servers reject HEAD; fall back to GET
-    if (res.status === 405) {
-      const res2 = await fetch(url, {
-        method: "GET",
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-        headers: { "User-Agent": "docs-link-checker/1.0" },
-      });
-      return res2.ok;
-    }
-    return res.ok;
+    return (res.status === 405 ? await attempt("GET") : res).ok;
   } catch {
     return false;
   }
@@ -62,17 +56,17 @@ async function main() {
     slugSet.add(sourceSlug);
 
     const content = await fs.readFile(file, "utf8");
-    headingMap.set(sourceSlug, new Set(extractHeadings(content)));
+    const { links, headings } = extractLinksAndHeadings(content);
+    headingMap.set(sourceSlug, new Set(headings));
 
     // Extract alias: from frontmatter — validate the target and record for anti-pattern detection
     const fm = parseFrontmatter(content);
-    const aliasMatch = fm?.match(/^alias:\s*(.+)$/m);
-    if (aliasMatch) {
-      const aliasTarget = aliasMatch[1].trim();
+    const aliasTarget = fm ? parseAlias(fm) : null;
+    if (fm && aliasTarget) {
       aliasMap.set(sourceSlug, aliasTarget);
       allLinks.push({ file, href: aliasTarget, sourceSlug });
 
-      const body = fm ? content.slice(content.indexOf("---", 3) + 3) : content;
+      const body = content.replace(FRONTMATTER_BLOCK_RE, "");
       if (body.trim().length > 0) {
         warnings.push(
           `ALIAS [non-empty] ${file}\n      has alias → ${aliasTarget} but also contains body content (body will never be rendered)`,
@@ -80,7 +74,7 @@ async function main() {
       }
     }
 
-    for (const href of extractLinks(content)) {
+    for (const href of links) {
       allLinks.push({ file, href, sourceSlug });
     }
   }
