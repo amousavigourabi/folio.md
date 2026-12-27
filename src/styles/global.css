@@ -92,10 +92,7 @@ html {
 
 /* Sidebar section chevron, rotates when the parent button is expanded */
 @utility nav-chevron {
-  @apply w-3.5 h-3.5 text-neutral-400 dark:text-neutral-500 transition-transform;
-  [aria-expanded="true"] & {
-    @apply rotate-90;
-  }
+  @apply w-3.5 h-3.5 text-neutral-400 dark:text-neutral-500 transition-transform in-aria-expanded:rotate-90;
 }
 
 /* MDX prose: styled via descendant selectors under .mdx-content */
@@ -104,6 +101,18 @@ html {
 .mdx-content a:not(.mdx-heading-anchor) {
   @apply text-blue-600 dark:text-blue-400 underline underline-offset-4 hover:text-blue-800 dark:hover:text-blue-300 transition-colors;
 }
+:not(pre) > code {
+  @apply rounded px-1.5 py-0.5 text-sm font-mono;
+  background-color: oklch(93% 0.04 var(--accent-h));
+  color: oklch(33% 0.16 var(--accent-h));
+  :where(.dark, .dark *) & {
+    background-color: oklch(25% 0.06 var(--accent-h));
+    color: oklch(80% 0.13 var(--accent-h));
+  }
+  :is(h1, h2, h3, h4, h5, h6) & {
+    font-size: 0.875em;
+  }
+}
 .mdx-content blockquote {
   @apply my-5 px-4 py-3 not-italic rounded-r-lg [&>p:last-child]:mb-0 border-l-4 text-neutral-700 dark:text-neutral-300;
   border-color: oklch(68% 0.18 var(--accent-h));
@@ -111,18 +120,6 @@ html {
   :where(.dark, .dark *) & {
     border-color: oklch(55% 0.2 var(--accent-h));
     background-color: oklch(18% 0.06 var(--accent-h) / 0.6);
-  }
-}
-:not(pre) > code {
-  @apply rounded px-1.5 py-0.5 text-sm font-mono;
-  :is(h1, h2, h3, h4, h5, h6) & {
-    font-size: 0.875em;
-  }
-  background-color: oklch(93% 0.04 var(--accent-h));
-  color: oklch(33% 0.16 var(--accent-h));
-  :where(.dark, .dark *) & {
-    background-color: oklch(25% 0.06 var(--accent-h));
-    color: oklch(80% 0.13 var(--accent-h));
   }
 }
 .mdx-content p {
