@@ -8,5 +8,8 @@ export default defineConfig({
     globalSetup: ["e2e/globalSetup.ts"],
     testTimeout: 30_000,
     hookTimeout: 60_000,
+    // Browser state settles asynchronously (scroll observers, view transitions); the 1s default
+    // is too tight on a busy machine or CI runner.
+    expect: { poll: { timeout: 5_000 } },
   },
 });
