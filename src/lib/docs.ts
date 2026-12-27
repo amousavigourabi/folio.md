@@ -1,7 +1,8 @@
 import { getCollection } from "astro:content";
 import path from "node:path";
 import { contentDir } from "./contentDir";
-import { SECTION_SENTINEL } from "./nav";
+import { buildGitDateMap } from "./gitDates";
+import { idToHref, SECTION_SENTINEL } from "./nav";
 import { slugifyIdOrdered } from "./slugify";
 
 interface Doc {
@@ -40,4 +41,15 @@ function withSortKeys<T extends { id: string; filePath?: string }>(
 export async function getDocs() {
   const docs = await getCollection("docs");
   return withSortKeys(docs, contentDir);
+}
+
+/** Indexable pages with their URL path and git dates, for the sitemap and feed. */
+export async function getIndexablePages() {
+  const gitDates = buildGitDateMap(contentDir);
+  return (await getDocs()).filter(isIndexablePage).map((doc) => ({
+    doc,
+    href: idToHref(doc.id),
+    modified: gitDates.get(doc.id)?.modified,
+    created: gitDates.get(doc.id)?.created,
+  }));
 }

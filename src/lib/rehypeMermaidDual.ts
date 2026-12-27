@@ -1,29 +1,9 @@
-import type { Element, ElementContent, Properties, Root } from "hast";
+import type { Element, Root } from "hast";
 import rehypeMermaid from "rehype-mermaid";
 import type { Plugin } from "unified";
 import { unified } from "unified";
 import { visit } from "unist-util-visit";
-
-function h(
-  tagName: string,
-  properties: Properties,
-  children: ElementContent[] = [],
-): Element {
-  return { type: "element", tagName, properties, children };
-}
-
-const SVG: Properties = {
-  xmlns: "http://www.w3.org/2000/svg",
-  width: "14",
-  height: "14",
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: "2",
-  strokeLinecap: "round",
-  strokeLinejoin: "round",
-  ariaHidden: "true",
-};
+import { h, svgIcon } from "./hast";
 
 const lightProcessor = unified().use(rehypeMermaid, {
   mermaidConfig: { theme: "default" },
@@ -133,7 +113,7 @@ function isMermaidPre(el: Element): boolean {
 function makeZoomButton(): Element {
   // Build fresh icon nodes per call; a shared singleton would be mutated by
   // downstream hast passes and corrupt every button on the page simultaneously.
-  const icon = h("svg", SVG, [
+  const icon = svgIcon(14, [
     h("path", { d: "M15 3h6v6" }),
     h("path", { d: "m21 3-7 7" }),
     h("path", { d: "m3 21 7-7" }),
