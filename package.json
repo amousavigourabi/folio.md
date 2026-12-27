@@ -28,7 +28,7 @@
     "lint:fix": "biome check --write src scripts bin e2e folio.config.ts astro.config.ts",
     "check": "bun run lint && tsc",
     "test": "vitest run",
-    "test:e2e": "bun run build && vitest run --config vitest.e2e.config.ts",
+    "test:e2e": "bun run build && vitest run --config vitest.e2e.config.mts",
     "test:coverage": "vitest run --coverage",
     "prepare": "lefthook install"
   },
