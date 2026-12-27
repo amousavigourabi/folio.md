@@ -1,0 +1,127 @@
+---
+import { Menu, X } from "lucide-react";
+import type { NavNode } from "@/lib/nav";
+import Sidebar from "./Sidebar.astro";
+
+interface Props {
+  nav: NavNode[];
+  name: string;
+  currentHref: string;
+  lightIcon?: string;
+  darkIcon?: string;
+  lightMode: boolean;
+  darkMode: boolean;
+}
+
+const { nav, name, currentHref, lightIcon, darkIcon, lightMode, darkMode } =
+  Astro.props;
+---
+
+<button
+  type="button"
+  id="mobile-menu-open"
+  aria-label="Open navigation"
+  aria-expanded="false"
+  class="lg:hidden -ml-1 icon-btn"
+>
+  <Menu aria-hidden="true" className="w-5 h-5" />
+</button>
+
+{/* Backdrop: keyboard users rely on the Escape handler to close the drawer */}
+<div
+  data-menu-backdrop
+  class="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm transition-opacity duration-300 lg:hidden
+         opacity-0 pointer-events-none data-open:opacity-100 data-open:pointer-events-auto"
+>
+</div>
+
+{/* Drawer panel: <dialog> without showModal() drops the CSS slide transition; div[role=dialog] is intentional */}
+<div
+  data-menu-drawer
+  role="dialog"
+  aria-modal="true"
+  aria-label="Navigation"
+  inert
+  class="fixed inset-y-0 left-0 z-40 w-72 hidden max-lg:flex flex-col
+         bg-white dark:bg-slate-900
+         border-r border-neutral-200 dark:border-white/5
+         shadow-2xl transition-transform duration-300 ease-in-out
+         -translate-x-full data-open:translate-x-0"
+>
+  <div class="flex items-center justify-between px-4 h-16 border-b border-neutral-100 dark:border-white/5 shrink-0">
+    <a
+      href="/"
+      class="flex items-center gap-2 text-base font-bold text-neutral-900 dark:text-neutral-100
+             hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+    >
+      {lightMode && lightIcon && (
+        <img
+          src={lightIcon}
+          alt=""
+          aria-hidden="true"
+          class={`h-5 w-5 shrink-0${darkMode ? " dark:hidden" : ""}`}
+        />
+      )}
+      {darkMode && darkIcon && (
+        <img
+          src={darkIcon}
+          alt=""
+          aria-hidden="true"
+          class={`h-5 w-5 shrink-0${lightMode ? " hidden dark:block" : ""}`}
+        />
+      )}
+      {name}
+    </a>
+    <button type="button" data-menu-close aria-label="Close navigation" class="icon-btn">
+      <X aria-hidden="true" className="w-5 h-5" />
+    </button>
+  </div>
+
+  <div class="overflow-y-auto flex-1 p-4">
+    <Sidebar nav={nav} currentHref={currentHref} />
+  </div>
+</div>
+
+<script>
+  let previousOverflow = "";
+
+  const drawer = () => document.querySelector<HTMLElement>("[data-menu-drawer]");
+
+  function setOpen(open: boolean) {
+    const panel = drawer();
+    const backdrop = document.querySelector<HTMLElement>("[data-menu-backdrop]");
+    const opener = document.getElementById("mobile-menu-open");
+    if (!panel || !backdrop || !opener || open === !panel.inert) return;
+
+    panel.inert = !open;
+    panel.toggleAttribute("data-open", open);
+    backdrop.toggleAttribute("data-open", open);
+    opener.setAttribute("aria-expanded", String(open));
+
+    if (open) {
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      panel.querySelector<HTMLElement>("[data-menu-close]")?.focus();
+    } else {
+      document.body.style.overflow = previousOverflow;
+    }
+  }
+
+  // Module scripts run once, even with ClientRouter. These delegated listeners on
+  // `document` survive page swaps (the header, and so the drawer, is persisted).
+  document.addEventListener("click", (e) => {
+    const target = e.target as Element;
+    if (target.closest("#mobile-menu-open")) setOpen(true);
+    else if (
+      target.closest("[data-menu-close]") ||
+      target.matches("[data-menu-backdrop]") ||
+      target.closest("[data-menu-drawer] a[href]") // following any link closes the drawer
+    ) {
+      setOpen(false);
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") setOpen(false);
+  });
+</script>
