@@ -14,7 +14,6 @@ export function Heading({ level, children, id, ...props }: Props) {
 
 type HeadingProps = HTMLProps<"h1">;
 
-export const H1 = (p: HeadingProps) => <Heading level={1} {...p} />;
 export const H2 = (p: HeadingProps) => <Heading level={2} {...p} />;
 export const H3 = (p: HeadingProps) => <Heading level={3} {...p} />;
 export const H4 = (p: HeadingProps) => <Heading level={4} {...p} />;

@@ -12,9 +12,11 @@ import remarkDirective from "remark-directive";
 import folioConfig from "./folio.config";
 import { buildRedirects } from "./src/lib/buildRedirects";
 import rehypeCodeHeader from "./src/lib/rehypeCodeHeader";
+import rehypeExternalLinks from "./src/lib/rehypeExternalLinks";
 import rehypeHeadingOrder from "./src/lib/rehypeHeadingOrder";
 import rehypeMermaidDual from "./src/lib/rehypeMermaidDual";
 import rehypeSlug from "./src/lib/rehypeSlug";
+import rehypeTableWrap from "./src/lib/rehypeTableWrap";
 import rehypeTaskListWrap from "./src/lib/rehypeTaskListWrap";
 import remarkCallout from "./src/lib/remarkCallout";
 
@@ -87,6 +89,8 @@ export default defineConfig({
         rehypeSlug,
         rehypeHeadingOrder,
         rehypeTaskListWrap,
+        rehypeExternalLinks,
+        rehypeTableWrap,
         [
           rehypeAutolinkHeadings,
           {
