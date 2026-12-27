@@ -2,7 +2,7 @@ export function buildRobotsTxt(
   siteUrl: string,
   robotsDirective?: string,
 ): string {
-  const base = siteUrl.replace(/\/$/, "");
+  const base = siteUrl;
   const directive = robotsDirective ?? "index, follow";
   const noindex = directive
     .split(",")

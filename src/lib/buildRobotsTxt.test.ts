@@ -17,10 +17,4 @@ describe("buildRobotsTxt", () => {
       buildRobotsTxt("https://example.com", "noindex, nofollow"),
     ).toContain("Disallow: /");
   });
-
-  it("strips trailing slash from siteUrl", () => {
-    expect(buildRobotsTxt("https://example.com/")).toContain(
-      "Sitemap: https://example.com/sitemap.xml",
-    );
-  });
 });

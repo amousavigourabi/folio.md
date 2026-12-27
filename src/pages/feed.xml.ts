@@ -6,7 +6,7 @@ import { escapeXml } from "@/lib/escapeXml";
 export const prerender = true;
 
 export const GET: APIRoute = async () => {
-  const base = config.siteUrl.replace(/\/$/, "");
+  const base = config.siteUrl;
   const entries = (await getIndexablePages())
     .map((page) => ({ ...page, url: `${base}${page.href}` }))
     .sort((a, b) => {
