@@ -23,4 +23,4 @@ jobs:
           tar -xzf /tmp/vale.tar.gz -C /usr/local/bin vale
       - run: bun run prose
       - run: bun run test
-      - run: bun run build
+      - run: bun run test:e2e # builds the site, then runs the browser tests against it

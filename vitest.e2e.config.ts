@@ -1,0 +1,12 @@
+import { defineConfig } from "vitest/config";
+
+// Browser tests against the production build in dist/. Run with `bun run test:e2e`,
+// which builds first. Kept separate from vitest.config.ts so `bun run test` stays fast.
+export default defineConfig({
+  test: {
+    include: ["e2e/**/*.test.ts"],
+    globalSetup: ["e2e/globalSetup.ts"],
+    testTimeout: 30_000,
+    hookTimeout: 60_000,
+  },
+});
