@@ -32,7 +32,8 @@
     "postinstall": "lefthook install"
   },
   "dependencies": {
-    "@astrojs/mdx": "^7.0.8",
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/mdx": "^8.2.1",
     "@astrojs/react": "^7.1.11",
     "@panzoom/panzoom": "^4.6.2",
     "@tailwindcss/vite": "^4.3.5",
