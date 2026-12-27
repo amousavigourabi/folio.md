@@ -61,14 +61,15 @@ describe("defineFolioConfig", () => {
     );
   });
 
-  it.each([
+  // Overrides are deliberately arbitrary: they include values the config type forbids.
+  it.each<[string, Record<string, unknown>, string]>([
     ["siteUrl", { siteUrl: "ftp://example.com" }, "siteUrl"],
     ["siteUrl", { siteUrl: "not a url" }, "siteUrl"],
     ["name", { name: "" }, "name"],
     ["accentHue", { accentHue: 361 }, "accentHue"],
-    ["vale level", { vale: { minErrorLevel: "fatal" as never } }, "vale"],
+    ["vale level", { vale: { minErrorLevel: "fatal" } }, "vale"],
   ])("rejects invalid %s", (_label, override, path) => {
-    expect(() => defineFolioConfig({ ...base, ...override })).toThrow(
+    expect(() => defineFolioConfig(Object.assign({}, base, override))).toThrow(
       new RegExp(`Invalid folio.config.ts:[\\s\\S]*${path}`),
     );
   });
