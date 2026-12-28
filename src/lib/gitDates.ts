@@ -32,7 +32,7 @@ function readGitDates(contentDir: string): Map<string, GitDates> {
     const root = realpathSync(
       execSync("git rev-parse --show-toplevel", {
         encoding: "utf-8",
-        stdio: ["ignore", "pipe", "ignore"], // no "fatal: not a git repository" noise
+        stdio: ["ignore", "pipe", "pipe"], // capture stderr: keeps git's "fatal: not a git repository" off the terminal but in err.message for the check below
         cwd: path.isAbsolute(contentDir) ? contentDir : undefined,
       }).trim(),
     );
