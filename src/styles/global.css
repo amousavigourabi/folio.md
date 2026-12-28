@@ -14,29 +14,31 @@ html {
 :root {
   /* Distance to clear the sticky nav when scrolling to an anchor */
   --scroll-offset: 7rem;
+  --accent-h: var(--accent-h-light);
 
   /* Accent-derived colours (follow --accent-h). Light values here, dark overrides below. */
-  --accent-text: oklch(43% 0.2 var(--accent-h));
-  --accent-edge: oklch(68% 0.18 var(--accent-h));
-  --accent-solid: oklch(56% 0.22 var(--accent-h));
-  --accent-solid-hover: oklch(48% 0.22 var(--accent-h));
-  --nav-hover-bg: oklch(93.2% 0.032 var(--accent-h));
-  --nav-hover-fg: oklch(29.4% 0.116 var(--accent-h));
-  --nav-active-bg: oklch(86.1% 0.061 var(--accent-h));
-  --nav-active-fg: oklch(37.4% 0.14 var(--accent-h));
-  --search-active-bg: oklch(93% 0.04 var(--accent-h));
-  --callout-note-bg: oklch(95% 0.03 var(--accent-h));
-  --panel-shadow: 0 1px 3px oklch(83% 0.08 var(--accent-h) / 0.5);
+  --accent-text: oklch(43% 0.124 var(--accent-h));
+  --accent-edge: oklch(68% 0.112 var(--accent-h));
+  --accent-solid: oklch(56% 0.136 var(--accent-h));
+  --accent-solid-hover: oklch(48% 0.136 var(--accent-h));
+  --nav-hover-bg: oklch(93.2% 0.018 var(--accent-h));
+  --nav-hover-fg: oklch(29.4% 0.072 var(--accent-h));
+  --nav-active-bg: oklch(87% 0.03 var(--accent-h));
+  --nav-active-fg: oklch(37.4% 0.087 var(--accent-h));
+  --search-active-bg: oklch(93% 0.025 var(--accent-h));
+  --callout-note-bg: oklch(95% 0.016 var(--accent-h));
+  --panel-shadow: 0 1px 3px oklch(83% 0.05 var(--accent-h) / 0.5);
 }
 :root.dark {
-  --accent-text: oklch(74% 0.16 var(--accent-h));
-  --accent-edge: oklch(55% 0.2 var(--accent-h));
-  --nav-hover-bg: oklch(22% 0.06 var(--accent-h));
-  --nav-hover-fg: oklch(82% 0.1 var(--accent-h));
-  --nav-active-bg: oklch(23.5% 0.09 var(--accent-h));
-  --nav-active-fg: oklch(74.2% 0.16 var(--accent-h));
-  --search-active-bg: oklch(18% 0.07 var(--accent-h) / 0.6);
-  --callout-note-bg: oklch(18% 0.06 var(--accent-h) / 0.5);
+  --accent-h: var(--accent-h-dark);
+  --accent-text: oklch(74% 0.099 var(--accent-h));
+  --accent-edge: oklch(55% 0.124 var(--accent-h));
+  --nav-hover-bg: oklch(27% 0.022 var(--accent-h));
+  --nav-hover-fg: oklch(82% 0.062 var(--accent-h));
+  --nav-active-bg: oklch(31% 0.045 var(--accent-h));
+  --nav-active-fg: oklch(74.2% 0.099 var(--accent-h));
+  --search-active-bg: oklch(27% 0.03 var(--accent-h) / 0.6);
+  --callout-note-bg: oklch(27% 0.03 var(--accent-h) / 0.5);
   --panel-shadow: none;
 }
 
@@ -52,7 +54,7 @@ html {
 
 /* Shared panel surface (glass card) used for sidebar, main content, and ToC */
 @utility panel {
-  @apply rounded-2xl bg-white/70 dark:bg-slate-900/60 backdrop-blur-md border border-white/80 dark:border-white/5;
+  @apply rounded-2xl bg-white/70 dark:bg-white/[0.04] backdrop-blur-md border border-white/80 dark:border-white/10;
   box-shadow: var(--panel-shadow);
 }
 
@@ -99,15 +101,15 @@ html {
 /* .mdx-a is also used directly by 404.astro */
 .mdx-a,
 .mdx-content a:not(.mdx-heading-anchor) {
-  @apply text-blue-600 dark:text-blue-400 underline underline-offset-4 hover:text-blue-800 dark:hover:text-blue-300 transition-colors;
+  @apply text-blue-800 dark:text-blue-400 underline underline-offset-4 hover:text-blue-950 dark:hover:text-blue-300 transition-colors;
 }
 :not(pre) > code {
   @apply rounded px-1.5 py-0.5 text-sm font-mono;
-  background-color: oklch(93% 0.04 var(--accent-h));
-  color: oklch(33% 0.16 var(--accent-h));
+  background-color: oklch(93% 0.02 var(--accent-h));
+  color: oklch(33% 0.099 var(--accent-h));
   :where(.dark, .dark *) & {
-    background-color: oklch(25% 0.06 var(--accent-h));
-    color: oklch(80% 0.13 var(--accent-h));
+    background-color: oklch(30% 0.03 var(--accent-h));
+    color: oklch(80% 0.081 var(--accent-h));
   }
   :is(h1, h2, h3, h4, h5, h6) & {
     font-size: 0.875em;
@@ -115,11 +117,11 @@ html {
 }
 .mdx-content blockquote {
   @apply my-5 px-4 py-3 not-italic rounded-r-lg [&>p:last-child]:mb-0 border-l-4 text-neutral-700 dark:text-neutral-300;
-  border-color: oklch(68% 0.18 var(--accent-h));
-  background-color: oklch(93% 0.04 var(--accent-h));
+  border-color: oklch(68% 0.112 var(--accent-h));
+  background-color: oklch(93% 0.02 var(--accent-h));
   :where(.dark, .dark *) & {
-    border-color: oklch(55% 0.2 var(--accent-h));
-    background-color: oklch(18% 0.06 var(--accent-h) / 0.6);
+    border-color: oklch(55% 0.124 var(--accent-h));
+    background-color: oklch(27% 0.03 var(--accent-h) / 0.6);
   }
 }
 .mdx-content p {
@@ -224,8 +226,8 @@ html {
     border-color 150ms;
 }
 .mdx-content li > input[type="checkbox"]:checked {
-  background-color: oklch(56% 0.22 var(--accent-h));
-  border-color: oklch(56% 0.22 var(--accent-h));
+  background-color: oklch(56% 0.136 var(--accent-h));
+  border-color: oklch(56% 0.136 var(--accent-h));
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 10 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 4l3 3 5-6' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-size: 65%;
   background-repeat: no-repeat;
@@ -245,7 +247,7 @@ html {
 
 /* Mermaid enlarge button, revealed on hover */
 .mermaid-zoom-btn {
-  @apply absolute top-2 right-2 z-10 flex items-center justify-center size-7 rounded-md border-0 cursor-pointer bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm text-neutral-500 dark:text-neutral-400 hover:bg-white dark:hover:bg-slate-700 hover:text-neutral-900 dark:hover:text-neutral-100 opacity-0 transition-opacity;
+  @apply absolute top-2 right-2 z-10 flex items-center justify-center size-7 rounded-md border-0 cursor-pointer bg-white/80 dark:bg-[#252c3c]/80 backdrop-blur-sm text-neutral-500 dark:text-neutral-400 hover:bg-white dark:hover:bg-[#2e3648] hover:text-neutral-900 dark:hover:text-neutral-100 opacity-0 transition-opacity;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
 }
 .mermaid-dual:hover .mermaid-zoom-btn,
@@ -255,7 +257,7 @@ html {
 
 /* Mermaid zoom modal (native <dialog>, see MermaidZoom.astro) */
 .mermaid-modal-box {
-  @apply relative bg-white dark:bg-slate-900 rounded-2xl p-6 overflow-hidden shadow-2xl cursor-grab;
+  @apply relative bg-white dark:bg-[#171c28] rounded-2xl p-6 overflow-hidden shadow-2xl cursor-grab;
   width: min(92vw, 1200px);
   height: 85vh;
   touch-action: none;
@@ -327,7 +329,7 @@ figure[data-rehype-pretty-code-figure] {
   @apply my-6 rounded-xl overflow-hidden border border-neutral-200 dark:border-neutral-700 text-sm shadow-[0_1px_4px_rgb(0_0_0/0.06)] dark:shadow-[0_1px_4px_rgb(0_0_0/0.3)];
 }
 .code-header {
-  @apply flex items-center justify-between px-4 py-[0.45rem] bg-white/70 dark:bg-slate-900/60 border-b border-neutral-200 dark:border-neutral-700;
+  @apply flex items-center justify-between px-4 py-[0.45rem] bg-white/70 dark:bg-white/[0.04] border-b border-neutral-200 dark:border-neutral-700;
 }
 .code-header-left {
   @apply flex items-center gap-2;
