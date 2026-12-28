@@ -8,9 +8,13 @@ Prose linting runs [Vale](https://vale.sh) over your content and reports style p
 
 ```ts
 vale: {
-  configFile:    "./.vale.ini",        // optional: path to your own .vale.ini; disables the generated config
-  minErrorLevel: "warning",            // "suggestion" | "warning" | "error" (default: "error"; ignored when configFile is set)
-  accept:        ["myword", "MyTerm"], // words to add to Vale's accept list (ignored when configFile is set)
+  // optional: path to your own .vale.ini; disables the generated config
+  configFile:    "./.vale.ini",
+  // "suggestion" | "warning" | "error" (default: "error")
+  // ignored when configFile is set
+  minErrorLevel: "warning",
+  // words to add to Vale's accept list (ignored when configFile is set)
+  accept:        ["myword", "MyTerm"],
 },
 ```
 
@@ -18,8 +22,8 @@ Run `folio:lint` to lint your documentation with [Vale](https://vale.sh).
 
 Two style sets are active by default:
 
-- **Vale**: Vale's built-in rules covering grammar, spelling, and more
-- **Google**: Google's developer documentation style guide
+- **Vale**: the built-in rules covering grammar, spelling, and more
+- **Google**: the developer documentation style guide from Google
 
 The Vale style ships with Vale itself. folio.md downloads the Google package on first run and caches it at `~/.folio-md/vale-styles/`.
 

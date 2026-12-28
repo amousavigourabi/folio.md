@@ -12,14 +12,14 @@ For every page, folio.md generates:
 
 - **Browser tab title**: formatted as `{page title} | {site name}`
 - **Search engine description**: from your page `description`, or the site-level fallback from `folio.config.ts`
-- **Canonical URL**: built from `siteUrl` in `folio.config.ts`; omitted for pages marked `noIndex: true`
+- **Canonical URL**: built from `siteUrl` in `folio.config.ts`, and omitted for pages marked `noIndex: true`
 - **Robots meta tag**: `seo.robots` from `folio.config.ts`, which defaults to `index, follow`, or `noindex, nofollow` for pages marked `noIndex: true`
 - **Social sharing cards**: Open Graph and Twitter card tags so links preview correctly on social platforms
-- **Social sharing image**: a generated image for every page; see [Open Graph images](#open-graph-images)
-- **Structured data**: JSON-LD to help search engines understand your content; see [Structured data](#structured-data)
-- **Sitemap**: `/sitemap.xml` listing all public pages; see [Sitemap](#sitemap)
-- **Atom feed**: `/feed.xml` listing all public pages; see [Atom feed](#atom-feed)
-- **Robots file**: `/robots.txt` controlling crawler access; see [Robots.txt](#robotstxt)
+- **Social sharing image**: a generated image for every page. See [Open Graph images](#open-graph-images)
+- **Structured data**: helps search engines understand your content through JSON-LD. See [Structured data](#structured-data)
+- **Sitemap**: `/sitemap.xml` listing all public pages. See [Sitemap](#sitemap)
+- **Atom feed**: `/feed.xml` listing all public pages. See [Atom feed](#atom-feed)
+- **Robots file**: `/robots.txt` controlling crawler access. See [Robots.txt](#robotstxt)
 - **Author credit**: included in the metadata when a page sets `author:`
 - **Mobile theme color**: the `from` color of your configured light and dark gradients
 

@@ -62,7 +62,8 @@ If a redirect page has body content below the settings block, the link validator
 
 ```
 ALIAS [non-empty] docs/old-page.mdx
-      has alias → /new-page but also contains body content (body will never be rendered)
+      has alias → /new-page but also contains body content
+      (body will never be rendered)
 ```
 
 If another page links to a redirect page rather than to its destination, the link validator emits an `ALIAS` warning:
