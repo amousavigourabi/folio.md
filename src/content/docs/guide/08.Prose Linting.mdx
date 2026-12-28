@@ -1,0 +1,46 @@
+---
+title: Prose Linting
+description: Lint your documentation with Vale, set the failure level, and allowlist project terms.
+keywords: [Vale, prose linting, folio lint, accept list, style guide]
+---
+
+Prose linting runs [Vale](https://vale.sh) over your content and reports style problems before you publish.
+
+```ts
+vale: {
+  configFile:    "./.vale.ini",        // optional: path to your own .vale.ini; disables the generated config
+  minErrorLevel: "warning",            // "suggestion" | "warning" | "error" (default: "error"; ignored when configFile is set)
+  accept:        ["myword", "MyTerm"], // words to add to Vale's accept list (ignored when configFile is set)
+},
+```
+
+Run `folio:lint` to lint your documentation with [Vale](https://vale.sh).
+
+Two style sets are active by default:
+
+- **Vale**: Vale's built-in rules covering grammar, spelling, and more
+- **Google**: Google's developer documentation style guide
+
+The Vale style ships with Vale itself. folio.md downloads the Google package on first run and caches it at `~/.folio-md/vale-styles/`.
+
+All issues at every level are always displayed. `minErrorLevel` controls only the exit code: `folio lint` exits with a non-zero code if any issue reaches or exceeds that level, which suits CI. The default is `"error"`, so suggestions and warnings are visible but don't fail the build.
+
+Use `accept` to allowlist words that Vale would otherwise flag: project-specific terms, proper nouns, or technical jargon. Vale writes each string as a line in its vocabulary accept file and treats each line as a regular expression. Plain words work as-is. Patterns let you match multiple forms at once:
+
+```ts
+accept: [
+  "MyCompany",       // exact match
+  "[Mm]ylib",        // matches "Mylib" and "mylib"
+  "(?i)api",         // case-insensitive match for any capitalization of "api"
+],
+```
+
+If you need full control over Vale, set `configFile` to point at your own `.vale.ini`. folio.md skips configuration generation and passes your file directly to Vale. In this mode folio.md ignores `minErrorLevel` and `accept`, and the exit code is non-zero whenever Vale reports an error.
+
+folio.md doesn't install Vale. Install it first:
+
+```bash
+brew install vale          # macOS / Linux (Homebrew)
+snap install vale          # Linux (Snap)
+choco install vale         # Windows
+```

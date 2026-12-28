@@ -1,7 +1,7 @@
 ---
 title: Configuration
-description: All folio.config.ts options documented with examples.
-keywords: [folio.config.ts, configuration, themes, analytics, SEO, Vale, navbar, footer]
+description: Core, theme, SEO, analytics, and accent color options for folio.config.ts, with examples.
+keywords: [folio.config.ts, configuration, themes, analytics, SEO, accent color]
 ---
 
 All site-level settings live in `folio.config.ts` at the repository root. Export a configuration built with `defineFolioConfig`:
@@ -18,6 +18,8 @@ export default defineFolioConfig({
 `defineFolioConfig` validates the configuration when it loads and throws an error that lists each invalid field.
 
 # Fields
+
+This page covers the core, theme, SEO, analytics, and accent color options. Header and footer options are on [Layout & Navigation](/guide/layout-navigation), and prose linting is on [Prose Linting](/guide/prose-linting).
 
 ## Core
 
@@ -101,95 +103,9 @@ By default light mode uses hue 58 and dark mode uses hue 46, both a terracotta. 
 | 220 | Cyan |
 | 160 | Forest green |
 | 135 | Moss green |
-| 58 | Terracotta (light default) |
-| 46 | Terracotta (dark default) |
+| 58 | Terracotta, light default |
+| 46 | Terracotta, dark default |
 | 22 | Deep red |
-
-## Edit link
-
-```ts
-editLink: {
-  base: "https://github.com/your-org/your-repo/edit/main/docs",
-},
-```
-
-When set, a pencil icon link appears inline next to the page title on every content page. The full URL is `base + "/" + originalFilePath`, where `originalFilePath` is the path relative to `contentDir` and keeps numeric ordering prefixes, such as `guide/01.Writing Content.mdx`. folio.md ignores a trailing slash on `base`. The link isn't shown on pages that set `showTitle: false`.
-
-## Pagination
-
-```ts
-pagination: true,   // default; set false to hide prev/next cards on all pages
-```
-
-Previous and next cards appear below each page's content, in sidebar order. Set to `false` to remove them site-wide.
-
-## Footer
-
-```ts
-footer: {
-  text:  "© 2025 My Company",
-  links: [
-    { label: "Privacy", href: "/privacy" },
-    { label: "GitHub",  href: "https://github.com/your-org" },
-  ],
-},
-```
-
-Renders a minimal footer bar below the content area. Both `text` and `links` are optional. Omit the `footer` key entirely to show no footer.
-
-## Prose linting
-
-```ts
-vale: {
-  configFile:    "./.vale.ini",        // optional: path to your own .vale.ini; disables the generated config
-  minErrorLevel: "warning",            // "suggestion" | "warning" | "error" (default: "error"; ignored when configFile is set)
-  accept:        ["myword", "MyTerm"], // words to add to Vale's accept list (ignored when configFile is set)
-},
-```
-
-Run `folio:lint` to lint your documentation with [Vale](https://vale.sh).
-
-Two style sets are active by default:
-
-- **Vale**: Vale's built-in rules covering grammar, spelling, and more
-- **Google**: Google's developer documentation style guide
-
-The Vale style ships with Vale itself. folio.md downloads the Google package on first run and caches it at `~/.folio-md/vale-styles/`.
-
-All issues at every level are always displayed. `minErrorLevel` controls only the exit code: `folio lint` exits with a non-zero code if any issue reaches or exceeds that level, which suits CI. The default is `"error"`, so suggestions and warnings are visible but don't fail the build.
-
-Use `accept` to allowlist words that Vale would otherwise flag: project-specific terms, proper nouns, or technical jargon. Vale writes each string as a line in its vocabulary accept file and treats each line as a regular expression. Plain words work as-is. Patterns let you match multiple forms at once:
-
-```ts
-accept: [
-  "MyCompany",       // exact match
-  "[Mm]ylib",        // matches "Mylib" and "mylib"
-  "(?i)api",         // case-insensitive match for any capitalization of "api"
-],
-```
-
-If you need full control over Vale, set `configFile` to point at your own `.vale.ini`. folio.md skips configuration generation and passes your file directly to Vale. In this mode folio.md ignores `minErrorLevel` and `accept`, and the exit code is non-zero whenever Vale reports an error.
-
-folio.md doesn't install Vale. Install it first:
-
-```bash
-brew install vale          # macOS / Linux (Homebrew)
-snap install vale          # Linux (Snap)
-choco install vale         # Windows
-```
-
-## Navbar links
-
-```ts
-navbar: {
-  links: [
-    { label: "GitHub", href: "https://github.com/your-org", icon: "GitBranch" },
-    { label: "Star",   href: "https://github.com/your-org/star",  icon: "Star" },
-  ],
-},
-```
-
-Extra icon buttons rendered in the navbar between the search bar and the theme toggle. The `icon` field accepts any name from the [Icon Reference](/reference/icons). Links that start with `http` open in a new tab. Omit `icon` to render the label as plain text.
 
 # Full example
 

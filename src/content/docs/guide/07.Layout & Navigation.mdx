@@ -1,0 +1,52 @@
+---
+title: Layout & Navigation
+description: Edit links, pagination, footer, and navbar links in folio.config.ts.
+keywords: [edit link, pagination, footer, navbar, folio.config.ts]
+---
+
+These `folio.config.ts` options control the links and chrome around your content.
+
+# Edit link
+
+```ts
+editLink: {
+  base: "https://github.com/your-org/your-repo/edit/main/docs",
+},
+```
+
+When set, a pencil icon link appears inline next to the page title on every content page. The full URL is `base + "/" + originalFilePath`, where `originalFilePath` is the path relative to `contentDir` and keeps numeric ordering prefixes, such as `guide/01.Writing Content.mdx`. folio.md ignores a trailing slash on `base`. The link isn't shown on pages that set `showTitle: false`.
+
+# Pagination
+
+```ts
+pagination: true,   // default; set false to hide prev/next cards on all pages
+```
+
+Previous and next cards appear below each page's content, in sidebar order. Set to `false` to remove them site-wide.
+
+# Footer
+
+```ts
+footer: {
+  text:  "© 2025 My Company",
+  links: [
+    { label: "Privacy", href: "/privacy" },
+    { label: "GitHub",  href: "https://github.com/your-org" },
+  ],
+},
+```
+
+Renders a minimal footer bar below the content area. Both `text` and `links` are optional. Omit the `footer` key entirely to show no footer.
+
+# Navbar links
+
+```ts
+navbar: {
+  links: [
+    { label: "GitHub", href: "https://github.com/your-org", icon: "GitBranch" },
+    { label: "Star",   href: "https://github.com/your-org/star",  icon: "Star" },
+  ],
+},
+```
+
+Extra icon buttons rendered in the navbar between the search bar and the theme toggle. The `icon` field accepts any name from the [Icon Reference](/reference/icons). Links that start with `http` open in a new tab. Omit `icon` to render the label as plain text.
