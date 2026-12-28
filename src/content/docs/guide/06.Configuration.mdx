@@ -35,8 +35,8 @@ export default defineFolioConfig({
 light: {
   enabled: true,            // default; set false to turn off light mode entirely
   gradient: {
-    from: "#c7d2fe",        // top-left corner color
-    to:   "#ddd6fe",        // bottom-right corner color
+    from: "#e9e6df",        // top-left corner color
+    to:   "#e9e6df",        // bottom-right corner color
   },
   icons: {
     favicon:        "/icon-light.svg",  // path under public/; optional
@@ -51,8 +51,8 @@ light: {
 dark: {
   enabled: false,           // default; set true to enable dark mode
   gradient: {
-    from: "#020617",
-    to:   "#1e1b4b",
+    from: "#1d2330",
+    to:   "#1d2330",
   },
   icons: {
     favicon: "/icon-dark.svg",
@@ -83,21 +83,27 @@ When you set `gaId`, folio.md renders a cookie consent banner on pages until the
 ## Accent color
 
 ```ts
-accentHue: 220,   // OKLCH hue, 0-360; default 264 (indigo)
+accentHue: 220,   // OKLCH hue, 0-360; overrides both modes
+light: { accentHue: 250 },  // optional per-mode override; default 58 (terracotta)
+dark:  { accentHue: 22 },   // optional per-mode override; default 46 (terracotta)
 ```
 
 folio.md derives the accent colors in the UI from a single hue value, including active nav links, callouts, inline code, and checkboxes. Changing this number shifts the accent palette without any CSS changes.
 
-The default hue is 264, which produces indigo. Some useful alternatives:
+By default light mode uses hue 58 and dark mode uses hue 46, both a terracotta. Set `accentHue` to use one hue in both modes, or `light.accentHue` and `dark.accentHue` to set each mode separately. Some useful alternatives:
 
 | Hue | Color |
 | --- | --- |
-| 264 | Indigo |
-| 220 | Cyan |
-| 160 | Teal |
-| 145 | Green |
-| 25 | Red |
+| 350 | Vineyard burgundy |
 | 340 | Pink |
+| 264 | Indigo |
+| 230 | Spring-water blue |
+| 220 | Cyan |
+| 160 | Forest green |
+| 135 | Moss green |
+| 58 | Terracotta (light default) |
+| 46 | Terracotta (dark default) |
+| 22 | Deep red |
 
 ## Edit link
 
@@ -203,7 +209,7 @@ export default defineFolioConfig({
   },
   dark: {
     enabled: true,
-    gradient: { from: "#0f172a", to: "#1e1b4b" },
+    gradient: { from: "#0f172a", to: "#1d2330" },
     icons: { favicon: "/favicon-dark.svg" },
   },
   seo: {

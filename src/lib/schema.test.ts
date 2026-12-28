@@ -17,11 +17,11 @@ describe("defineFolioConfig", () => {
       pagination: true,
       light: {
         enabled: true,
-        gradient: { from: "#c7d2fe", to: "#ddd6fe" },
+        gradient: { from: "#e9e6df", to: "#e9e6df" },
       },
       dark: {
         enabled: false,
-        gradient: { from: "#020617", to: "#1e1b4b" },
+        gradient: { from: "#1d2330", to: "#1d2330" },
       },
       vale: { minErrorLevel: "error" },
     });
@@ -34,7 +34,7 @@ describe("defineFolioConfig", () => {
     });
     expect(c.dark).toEqual({
       enabled: true,
-      gradient: { from: "#000", to: "#1e1b4b" },
+      gradient: { from: "#000", to: "#1d2330" },
     });
     expect(c.light.enabled).toBe(true);
   });

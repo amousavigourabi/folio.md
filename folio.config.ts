@@ -2,8 +2,8 @@ import { z } from "astro/zod";
 import { iconNames } from "./src/lib/iconNames";
 import { valeAccept } from "./vale-accept";
 
-const LIGHT_GRADIENT_DEFAULT = { from: "#c7d2fe", to: "#ddd6fe" } as const;
-const DARK_GRADIENT_DEFAULT = { from: "#020617", to: "#1e1b4b" } as const;
+const LIGHT_GRADIENT_DEFAULT = { from: "#e9e6df", to: "#e9e6df" } as const;
+const DARK_GRADIENT_DEFAULT = { from: "#1d2330", to: "#1d2330" } as const;
 
 const GradientSchema = (defaults: { from: string; to: string }) =>
   z
@@ -28,6 +28,7 @@ const FolioConfigSchema = z.object({
   light: z
     .object({
       enabled: z.boolean().default(true),
+      accentHue: z.number().min(0).max(360).optional(),
       gradient: GradientSchema(LIGHT_GRADIENT_DEFAULT),
       icons: z
         .object({
@@ -40,6 +41,7 @@ const FolioConfigSchema = z.object({
   dark: z
     .object({
       enabled: z.boolean().default(false),
+      accentHue: z.number().min(0).max(360).optional(),
       gradient: GradientSchema(DARK_GRADIENT_DEFAULT),
       icons: z
         .object({

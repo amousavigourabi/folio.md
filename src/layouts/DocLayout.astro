@@ -74,7 +74,7 @@ const bgDark = `linear-gradient(to bottom right, ${config.dark.gradient.from}, $
 
 const tocHeadings = headings.filter((h) => h.depth === 1 || h.depth === 2);
 
-const htmlStyle = `--bg-light: ${bgLight}; --bg-dark: ${bgDark}; --scrim-light: ${config.light.gradient.from}; --scrim-dark: ${config.dark.gradient.from}; --accent-h: ${config.accentHue ?? 264}`;
+const htmlStyle = `--bg-light: ${bgLight}; --bg-dark: ${bgDark}; --scrim-light: ${config.light.gradient.from}; --scrim-dark: ${config.dark.gradient.from}; --accent-h-light: ${config.light.accentHue ?? config.accentHue ?? 58}; --accent-h-dark: ${config.dark.accentHue ?? config.accentHue ?? 46}`;
 ---
 
 <html lang={config.lang} class="overscroll-none" style={htmlStyle}>
