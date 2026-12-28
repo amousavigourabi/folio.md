@@ -3,7 +3,7 @@ title: Deployment
 description: Build folio.md to static HTML and deploy it to GitHub Pages or GitLab Pages.
 ---
 
-folio.md produces plain HTML, CSS, and JS in `dist/`, ready to serve from GitHub Pages or GitLab Pages.
+folio.md builds a static site into `dist/`, which you can serve from GitHub Pages, GitLab Pages, or any static file host.
 
 # Build
 
@@ -23,7 +23,7 @@ npm run build    # npm
 yarn build       # yarn
 ```
 
-The link validator runs automatically before every build. When you install folio.md as a dependency, it runs through `folio:build`. When you work in the repository directly, it runs through `bun run build`. It fails the build at exit code 1 on broken internal links and dead anchor fragments. Dead external URLs emit a warning but don't fail the build.
+The link validator runs before every build, through `folio:build` when folio.md is a dependency and through `bun run build` in the repository. On broken internal links and dead anchor fragments, it exits with code 1 and fails the build. Dead external URLs emit a warning but don't fail the build.
 
 If you cloned the folio.md repository directly, you can also run the link validator without a full build:
 
@@ -35,7 +35,7 @@ When you install folio.md as a dependency, this standalone command isn't availab
 
 # Deploying to GitHub pages
 
-Add a workflow at `.github/workflows/deploy.yml`. Choose the tab for your package manager:
+Add a workflow at `.github/workflows/deploy.yml`. The `build` script and the `folio` command-line tool both run on Bun, so every workflow installs Bun, whichever package manager installs your dependencies. The examples run the repository's `build` script. If folio.md is a dependency of your project, run `folio:build` instead, for example `bun run folio:build`. Mermaid diagrams also need Chromium. Install it with `bunx playwright install chromium`. Choose the example for your package manager:
 
 **Bun**
 
@@ -90,6 +90,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -127,6 +128,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -146,15 +148,9 @@ jobs:
         id: deployment
 ```
 
-:::note
-If you serve the site from a subdirectory, for example `https://user.github.io/my-repo/`, set `base: "/my-repo"` in `astro.config.ts` and `siteUrl: "https://user.github.io/my-repo"` in `folio.config.ts`.
-:::
-
 # Deploying to GitLab pages
 
-Add a pipeline at `.gitlab-ci.yml`:
-
-**Bun**
+Add a pipeline at `.gitlab-ci.yml`. The `build` script runs on Bun, so the job uses the Bun image whichever package manager you use locally:
 
 ```yaml title=".gitlab-ci.yml"
 pages:
@@ -170,25 +166,9 @@ pages:
     - if: $CI_COMMIT_BRANCH == "master"
 ```
 
-**npm / yarn**
+# Hosting location
 
-```yaml title=".gitlab-ci.yml"
-pages:
-  image: node:20
-  script:
-    - npm install          # or: yarn
-    - npm run build        # or: yarn build
-    - mv dist public
-  artifacts:
-    paths:
-      - public
-  rules:
-    - if: $CI_COMMIT_BRANCH == "master"
-```
-
-:::note
-If you serve your project from a subpath such as `https://user.gitlab.io/my-repo/`, set `base: "/my-repo"` in `astro.config.ts` and `siteUrl: "https://user.gitlab.io/my-repo"` in `folio.config.ts`.
-:::
+Serve the site from the root of a domain, such as a custom domain or a `user.github.io` site. Internal links, the sidebar, and redirects use root-relative paths like `/guide/deployment`, and `folio.config.ts` has no `base` option, so hosting under a subpath such as `https://user.github.io/my-repo/` isn't supported. Set `siteUrl` in `folio.config.ts` to the public URL of the site.
 
 # Custom server
 

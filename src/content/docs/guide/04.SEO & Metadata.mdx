@@ -1,26 +1,27 @@
 ---
 title: SEO & Metadata
-description: What folio.md does for SEO automatically, and how to customize page metadata, social sharing images, sitemap, feeds, and structured data.
+description: What SEO output folio.md generates, and how to customize page metadata, social sharing images, sitemap, feeds, and structured data.
 keywords: [SEO, Open Graph, sitemap, Atom feed, structured data, robots.txt, metadata]
 ---
 
 folio.md handles the SEO essentials for every page at build time. You don't need to configure anything for basic SEO to work.
 
-# What folio.md does for you
+# What folio.md generates
 
-For every page, folio.md automatically generates:
+For every page, folio.md generates:
 
 - **Browser tab title**: formatted as `{page title} | {site name}`
 - **Search engine description**: from your page `description`, or the site-level fallback from `folio.config.ts`
 - **Canonical URL**: built from `siteUrl` in `folio.config.ts`; omitted for pages marked `noIndex: true`
+- **Robots meta tag**: `seo.robots` from `folio.config.ts`, which defaults to `index, follow`, or `noindex, nofollow` for pages marked `noIndex: true`
 - **Social sharing cards**: Open Graph and Twitter card tags so links preview correctly on social platforms
 - **Social sharing image**: a generated image for every page; see [Open Graph images](#open-graph-images)
 - **Structured data**: JSON-LD to help search engines understand your content; see [Structured data](#structured-data)
 - **Sitemap**: `/sitemap.xml` listing all public pages; see [Sitemap](#sitemap)
 - **Atom feed**: `/feed.xml` listing all public pages; see [Atom feed](#atom-feed)
 - **Robots file**: `/robots.txt` controlling crawler access; see [Robots.txt](#robotstxt)
-- **Author credit**: included in metadata when you add `author:` to a page
-- **Mobile theme color**: derived from your configured theme gradient
+- **Author credit**: included in the metadata when a page sets `author:`
+- **Mobile theme color**: the `from` color of your configured light and dark gradients
 
 # Customizing SEO per page
 
@@ -39,25 +40,25 @@ To change SEO settings across the whole site, use `folio.config.ts`. See [Config
 
 # Open Graph images
 
-folio.md generates a social sharing image for every page at build time using [Satori](https://github.com/vercel/satori) and [Sharp](https://sharp.pixelplumbing.com). Each image is 1200×630 px and includes the page title, description, and site name, styled with your configured gradient colors.
+folio.md generates a social sharing image for every page at build time using [Satori](https://github.com/vercel/satori) and [Sharp](https://sharp.pixelplumbing.com). Each image is 1200×630 px and includes the page title, description, and site name, styled with your configured gradient colors. The images use the dark gradient when `dark.enabled` is `true`, and the light gradient otherwise.
 
-These images appear when someone shares a link to your site on social platforms. You don't need any extra configuration.
+Social platforms show these images when someone shares a link to your site. You don't need extra configuration.
 
 # Sitemap
 
 folio.md generates `/sitemap.xml` at build time, listing every page that doesn't have `noIndex: true`. Each entry includes a `lastmod` date from git history where available.
 
-folio.md links to the sitemap from every page so search engines can discover it automatically.
+Every page includes a `<link rel="sitemap">` tag pointing to it, and `/robots.txt` references it.
 
 # Atom feed
 
 folio.md generates `/feed.xml` at build time, listing every page without `noIndex: true`, sorted by most recently modified. Each entry includes the page title, description, canonical URL, and dates from git history.
 
-folio.md links to the feed from every page so feed readers can discover it automatically.
+Every page includes a `<link rel="alternate">` tag pointing to the feed, so feed readers can discover it.
 
 # Robots.txt
 
-folio.md generates `/robots.txt` at build time. By default, it allows all crawlers to index all pages. To change this, set `seo.robots` in `folio.config.ts`. See [Configuration](/guide/configuration#search-engine-optimization) for details.
+folio.md generates `/robots.txt` at build time. By default, it allows all crawlers and points to the sitemap. If `seo.robots` in `folio.config.ts` contains `noindex`, the file disallows all crawlers with `Disallow: /`. The same `seo.robots` value also sets the robots meta tag on each page. See [Configuration](/guide/configuration#search-engine-optimization) for details.
 
 # Structured data
 
@@ -65,6 +66,6 @@ folio.md injects JSON-LD structured data into every page:
 
 - **WebSite**: site name and URL on every page
 - **Article**: title, description, author, and dates on every non-`noIndex` page
-- **BreadcrumbList**: the sidebar path to the current page, on pages nested at least two levels deep
+- **BreadcrumbList**: the sidebar path to the current page, on pages inside at least one sidebar section
 
-folio.md generates this automatically from your page settings and `folio.config.ts`. No configuration needed.
+folio.md builds this from your page settings and `folio.config.ts`. You don't need to configure it.

@@ -6,13 +6,13 @@ keywords: [table of contents, heading anchors, reading time, last updated, link 
 
 # Table of contents
 
-Write at least one heading in your page body and folio.md adds a table of contents on the right side of the layout automatically, visible on wide screens. It lists every `h1` and `h2` heading and highlights the section you're reading as you scroll.
+If the page body contains at least one `h1` or `h2` heading, folio.md shows a table of contents in a panel on the right side of the layout. The panel appears only on wide screens. It lists every `h1` and `h2` heading and highlights the section you're reading as you scroll.
 
-Headings deeper than `h2` are intentionally excluded to keep the panel scannable. The auto-rendered page title doesn't count toward the heading list.
+The list excludes headings deeper than `h2`. It also leaves out the page title that folio.md renders from the `title` setting.
 
 # Heading anchors
 
-Every heading gets a shareable anchor link, generated from the heading text. Hover over any heading to see the `#` icon, then click it to navigate or copy the URL to share a link directly to that section.
+Every heading gets an anchor generated from its text. Hover over a heading to reveal the anchor link, then click it to update the URL to that section.
 
 Examples of how heading text becomes an anchor:
 
@@ -22,35 +22,37 @@ Examples of how heading text becomes an anchor:
 | `## How to set up?` | `#how-to-set-up` |
 | `### What's next!` | `#whats-next` |
 
+When two headings on a page produce the same anchor, the later ones get a numeric suffix: `#setup`, `#setup-1`, `#setup-2`.
+
 # Reading time
 
-folio.md adds an estimated reading time below every page title, for example `3 minutes read`, or `1 minute read` for short pages. The estimate counts words in the page body, excluding code blocks and inline code, at 200 words per minute.
+folio.md shows an estimated reading time below every page title, for example `3 minutes read`. The estimate counts words in the page body at 200 words per minute, excluding fenced code blocks and inline code, and is never less than `1 minute read`.
 
-To show the author's name alongside the reading time, add `author:` to your page settings. The two items appear on the same line separated by a `·`.
+To show an author name alongside the reading time, set `author` in the page settings. The two appear on one line, separated by a `·`.
 
 # Last updated date
 
-folio.md adds a "Last updated" date to every page automatically, reading it from your git history. It uses the date of the most recent commit that touched each file.
+Every page shows a "Last updated" date taken from your git history: the date of the most recent commit that touched the file.
 
-folio.md formats the date using the `seo.locale` value from `folio.config.ts`, defaulting to `en-US`. It omits the date when git history isn't available, for example on a host that checks out without history.
+folio.md formats the date with the `seo.locale` value from `folio.config.ts`, defaulting to `en-US`. It omits the date when git history isn't available, for example when a CI job makes a shallow checkout or the project isn't a git repository.
 
 :::tip
-When deploying with GitHub Actions, pass `fetch-depth: 0` to `actions/checkout` so the full commit history is available. See [Deployment](/guide/deployment) for an example workflow.
+Shallow checkouts hide most of the history, so dates can be wrong or missing. When deploying with GitHub Actions, pass `fetch-depth: 0` to `actions/checkout` so the full commit history is available. See [Deployment](/guide/deployment) for an example workflow.
 :::
 
 # Link validation
 
-folio.md checks every link in your pages at build time. If you rename or delete a page, the build reports which links need updating.
+The link validator checks the links in your pages before each build. If you rename or delete a page, it reports which links need updating. It checks absolute internal links that start with `/`, anchor-only links that start with `#`, and `http://` and `https://` URLs. It doesn't check relative links such as `./page`.
 
 | Link type | Behavior |
 |---|---|
 | Internal path | **Error** if the target page doesn't exist. Build fails. |
 | Internal path with anchor | **Error** if the target page or heading doesn't exist. Build fails. |
 | Anchor-only link | **Error** if the heading doesn't exist on the current page. Build fails. |
-| External URL | **Warning** if the URL is unreachable. Build continues. |
-| `mailto:` link | Skipped, not checked |
+| External URL | **Warning** if the URL is unreachable after an 8 second timeout. Build continues. |
+| `localhost` URL or `mailto:` link | Skipped, not checked |
 
-External links open in a new tab automatically and carry a screen-reader label `(opens in new tab)`.
+External `http://` and `https://` links open in a new tab and carry a screen-reader label `(opens in new tab)`.
 
 ## Redirect pages and link validation
 
@@ -74,14 +76,14 @@ Linking to redirect pages instead of their destinations is an antipattern. Updat
 
 ## How redirects work
 
-folio.md scans every page's settings for `alias:` at build time and registers static redirects. The server handles the redirect with no JavaScript involved. folio.md excludes redirect pages from navigation, search, and previous and next pagination.
+folio.md scans every page's settings for `alias` at build time and registers a static redirect from the page's URL to the alias target. Astro emits a small HTML page with a meta refresh for each redirect, so the redirect needs no JavaScript. Navigation, the sitemap, and previous and next pagination all skip redirect pages.
 
 # Copy code button
 
-Every code block in your pages gets a **Copy** button automatically. Clicking it copies the raw code to the clipboard without any syntax-highlighting markup and gives brief visual feedback that the copy worked.
+Every code block has a **Copy** button in its header. Clicking it copies the raw code to the clipboard without syntax-highlighting markup and briefly changes the button to confirm the copy.
 
 # View transitions
 
-folio.md uses [Astro View Transitions](https://docs.astro.build/en/guides/view-transitions/) to animate navigation between pages. Clicking any internal link replaces only the changed parts of the page rather than doing a full reload, which makes navigation feel instant. The sidebar, navbar, and cookie banner persist across transitions without re-mounting.
+folio.md uses [Astro View Transitions](https://docs.astro.build/en/guides/view-transitions/) to animate navigation between pages. Clicking an internal link swaps the page content instead of doing a full reload. The sidebar, navbar, and cookie banner persist across transitions without re-mounting.
 
-View transitions need no configuration and are active for all pages by default.
+View transitions need no configuration and apply to all pages.

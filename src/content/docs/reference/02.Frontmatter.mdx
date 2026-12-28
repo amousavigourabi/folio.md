@@ -4,7 +4,7 @@ description: All options you can set per page to control its title, description,
 keywords: [page settings, title, description, author, icon, noIndex, alias, keywords, frontmatter]
 ---
 
-At the top of every `.mdx` file, between `---` delimiters, you can add settings that tell folio.md how to handle the page. folio.md validates every setting at build time and fails with a clear error if a value is wrong.
+At the top of every `.mdx` file, between `---` delimiters, you can add settings that tell folio.md how to handle the page. folio.md validates every setting at build time and fails the build if a value is invalid.
 
 ```mdx
 ---
@@ -39,7 +39,7 @@ title: Getting Started
 | Type | `string` |
 | Default | site-level `description` from `folio.config.ts` |
 
-A short summary of what the page covers. folio.md shows it in search engine snippets, social preview cards, and the site's full-text search results. If you omit it, folio.md falls back to the site-level description from `folio.config.ts`.
+A short summary of what the page covers. folio.md uses it in the page's meta description, in social preview cards, in the Atom feed, and in the site search, which matches against page titles and descriptions. If you omit it, the meta description and social cards use the site-level description from `folio.config.ts`. Search results and feed entries then show no description.
 
 ```mdx
 ---
@@ -56,7 +56,7 @@ description: Install folio.md and publish your first docs site.
 | Type | `IconName` |
 | Default | none |
 
-An icon displayed next to the page's entry in the sidebar. Works only for top-level pages and section headers defined in `_section.mdx`. Setting an icon on a page nested inside a section has no visible effect, and folio.md emits a build warning.
+An icon next to the page's entry in the sidebar. It works for top-level pages. Sections take their icon from `_section.mdx` instead. Setting an icon on a page inside a section has no visible effect, and the build prints a warning.
 
 See the [Icon Reference](/reference/icons) for all accepted names.
 
@@ -75,7 +75,7 @@ icon: Rocket
 | Type | `boolean` |
 | Default | `true` |
 
-By default, folio.md adds a heading at the top of every page using the `title` value. Set `showTitle: false` to hide it. This is useful for landing pages where you want to write your own heading layout in the page body.
+By default, folio.md renders the `title` as a heading at the top of the page. Set `showTitle: false` to hide it, for example on a landing page where the body provides its own heading.
 
 ```mdx
 ---
@@ -92,7 +92,7 @@ showTitle: false
 | Type | `string` |
 | Default | none |
 
-The name of the person who wrote this page. It appears below the page heading alongside the reading time, separated by a `·`. folio.md also includes it in the page's metadata for search engines and in JSON-LD structured data.
+The name of the person who wrote this page. It appears below the page heading as `By {author}`, followed by the reading time and separated by a `·`. folio.md also adds it to the page's `author` meta tag and JSON-LD structured data.
 
 ```mdx
 ---
@@ -109,7 +109,7 @@ author: Alice
 | Type | `string[]` |
 | Default | none |
 
-A list of keywords for the page. folio.md adds them to the page's metadata. Modern search engines don't rely on this field heavily, but it can help internal tooling and site-search tuning.
+A list of keywords for the page. folio.md writes them to the page's `keywords` meta tag as a comma-separated list. The site search doesn't use them, and most search engines ignore this tag.
 
 ```mdx
 ---
@@ -126,11 +126,11 @@ keywords: [cache, CDN, performance]
 | Type | `boolean` |
 | Default | `false` |
 
-Prevents search engines from indexing this page and removes it from the sitemap and Atom feed. Use it for draft pages, internal content, or anything you don't want appearing in external search results.
+Adds a `noindex, nofollow` robots meta tag to the page, omits its canonical link and structured data, and excludes it from the sitemap and Atom feed. The page is still built, linked in the sidebar, and included in the site search. Use it for draft or internal pages that shouldn't appear in external search results.
 
 ```mdx
 ---
-title: Draft: New Feature
+title: "Draft: New Feature"
 noIndex: true
 ---
 ```
@@ -143,9 +143,9 @@ noIndex: true
 | Type | `string` |
 | Default | none |
 
-Redirects visitors from this page's URL to another page. The redirect happens at the server level with no JavaScript involved. Use this when you rename or move a page so that old links still work.
+Redirects visitors from this page's URL to another page. At build time folio.md generates a static redirect page at the old URL, so you need no server configuration. Use it when you rename or move a page so that old links still work. The value must be an internal path, and validation rejects external URLs.
 
-folio.md excludes redirect stubs from the sidebar, search, and previous and next pagination.
+folio.md excludes redirect pages from the sidebar, the site search, and previous and next pagination.
 
 ```mdx
 ---
@@ -155,9 +155,9 @@ alias: /guide/new-page-title
 ```
 
 :::note
-If another page links to a redirect stub instead of its destination, folio.md emits an `ALIAS` warning at build time. Update those links to point to the destination directly.
+If another page links to a redirect page instead of its destination, the link validator prints an `ALIAS` warning at build time. Update those links to point to the destination directly.
 :::
 
 :::danger
-If the alias file contains body content below the settings block, that content is silently discarded. The page is never rendered. folio.md emits an `ALIAS [non-empty]` warning at build time to catch this. Move any body content to the destination page before adding the `alias:` setting.
+If the file with `alias:` has body content below the settings block, that content is never rendered. The link validator prints an `ALIAS [non-empty]` warning at build time. Move any body content to the destination page before adding the `alias:` setting.
 :::

@@ -7,7 +7,7 @@ Contributions are welcome: bug fixes, new features, documentation improvements, 
 
 # Development setup
 
-To get started, install [Bun](https://bun.sh) ≥ 1.1.
+To get started, install [Bun](https://bun.sh).
 
 ```bash
 git clone https://github.com/amousavigourabi/folio.md.git
@@ -18,10 +18,10 @@ bun run dev
 
 The dev server starts at `http://localhost:4321` and hot-reloads on every file save.
 
-`bun install` also installs [Lefthook](https://github.com/evilmartians/lefthook) git hooks automatically. Two hooks are active:
+`bun install` also installs [Lefthook](https://github.com/evilmartians/lefthook) git hooks through the `prepare` script. `lefthook.yml` configures two hooks:
 
-- **Pre-commit hook**: runs `bun run check` before every commit, which covers linting and TypeScript type checking
-- **Pre-push hook**: runs `bun run test` before every push, so test failures don't reach the remote
+- **Pre-commit**: runs `bun run check`, which covers Biome and TypeScript type checking, and `bun run prose`, which runs Vale prose linting and requires you to install [Vale](https://vale.sh)
+- **Pre-push**: runs `bun run test`
 
 # Code style
 
@@ -29,7 +29,7 @@ folio.md uses [Biome](https://biomejs.dev) for linting and formatting. Run it be
 
 ```bash
 bun run lint        # check
-bun run lint:fix    # auto-fix
+bun run lint:fix    # apply fixes
 bun run check       # lint + TypeScript type check together
 ```
 
@@ -38,28 +38,29 @@ Key conventions Biome enforces:
 - 2-space indentation
 - Double quotes for strings
 - Trailing commas everywhere they're valid
-- Imports auto-organized on save
+- Organized imports
 
 TypeScript uses `strict` mode from `astro/tsconfigs/strict`. Avoid `any`. Prefer explicit types on public-facing APIs.
 
 # Before opening a pull request
 
 - [ ] **Run the linter and type check**: `bun run check`
+- [ ] **Lint the prose**: `bun run prose`, which needs Vale
 - [ ] **Run the tests**: `bun run test`, or `bun run test:coverage` for a coverage report
 - [ ] **Run the browser tests**: `bun run test:e2e` builds the site and checks the interactive parts in Chromium. Install it once with `bunx playwright install chromium`
-- [ ] **Validate links**: `bun run build` runs the link checker automatically
+- [ ] **Validate links**: `bun run build` runs the link validator before building
 - [ ] **Check both themes**: if your change touches the UI, verify it in both light and dark mode
 - [ ] **Check mobile**: resize below 1024 px and confirm the mobile drawer and search bar still work
 
 # Adding a Lucide icon
 
-Icons available in the `icon` page setting come from `src/components/NavIcon.tsx`. To add one:
+`src/lib/iconNames.ts` lists the names the `icon` page setting accepts, and `src/components/NavIcon.tsx` maps each name to a Lucide component. To add one:
 
-1. Import it from `lucide-react`
-2. Add it to the `icons` map in the same file
+1. Add its name to the `iconNames` array in `src/lib/iconNames.ts`
+2. Import it from `lucide-react` in `src/components/NavIcon.tsx` and add it to the `icons` map in the same file
 
 See the [Icon Reference](/reference/icons) for the current list.
 
 # Submitting changes
 
-Open a pull request against `master`. Keep PRs focused: one logical change per PR makes review faster. Include a short description of what changed and why.
+Open a pull request against `master`. Keep each PR to one logical change. Include a short description of what changed and why.

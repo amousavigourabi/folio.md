@@ -3,17 +3,24 @@ title: Troubleshooting
 description: Solutions to common problems encountered when using folio.md.
 ---
 
+# `folio` or `bun` command not found
+
+**Symptom:** running `folio`, `folio build`, or a `folio:*` script fails with `bun: command not found` or `env: bun: No such file or directory`.
+
+The `folio` command-line tool and the scripts that `folio init` creates run on [Bun](https://bun.sh), even when you install packages with npm or yarn. Install Bun on your machine and in your CI environment, then run the command again.
+
+---
+
 # Build fails with "broken link" errors
 
-**Symptom:** `bun run folio:build` exits with `DEAD  [internal] /some/path`.
+**Symptom:** `folio build` exits with `DEAD  [internal] /some/path` or `DEAD  [fragment] #heading`.
 
-The link validator runs before every build and fails on any internal link that doesn't resolve to an existing page. To fix:
+`folio build` runs the link validator before building and fails on any internal link that doesn't resolve to an existing page, or any `#fragment` link that doesn't match a heading on the same page. To fix:
 
-1. Check the path reported in the error output
-2. Either fix the link to point to a page that exists, or create the missing page
-3. The link validator skips `mailto:` links. It checks pure fragment links against headings on the current page.
+1. Check the path reported in the error output.
+2. Either fix the link to point to a page that exists, or create the missing page.
 
-The link checker runs automatically as part of `bun run folio:build`, `npm run folio:build`, or `yarn folio:build`.
+The validator skips `mailto:` links. Dead external links print `DEAD  [external]` warnings and don't fail the build. `folio init` creates the `folio:build` script, so run it with `bun run folio:build`, `npm run folio:build`, or `yarn folio:build`.
 
 ---
 
@@ -21,7 +28,9 @@ The link checker runs automatically as part of `bun run folio:build`, `npm run f
 
 **Symptom:** the link validator prints `ALIAS [internal] /old-path → /new-path`.
 
-A page with `alias:` in its page settings is a redirect page. folio.md never renders it as a real page. Linking to a redirect page instead of its destination is an antipattern. Update those links to point to the destination directly.
+A page with `alias:` in its page settings is a redirect page, not a regular page. Linking to it adds a redirect for every visitor who follows the link. Update those links to point to the destination directly.
+
+The validator also prints `ALIAS [non-empty]` when a page with `alias:` has body content, which is never rendered.
 
 ---
 
@@ -30,7 +39,6 @@ A page with `alias:` in its page settings is a redirect page. folio.md never ren
 **Symptom:** the "Last updated" line is absent even though you've committed the files.
 
 folio.md reads this date from `git log` at build time. Common causes:
-
 
 - **Shallow clone in CI**: most CI providers do a shallow clone by default with `--depth=1`. Pass `fetch-depth: 0` to get the full history:
 
@@ -42,15 +50,15 @@ folio.md reads this date from `git log` at build time. Common causes:
 
 - **File not yet committed**: git history doesn't include newly created files. Commit the file first.
 
-- **Running outside a git repository**: folio.md silently skips git dates when git is unavailable. folio.md shows no error in this case. Verify with `git log --oneline -5`.
+- **Running outside a git repository**: folio.md skips git dates when git is unavailable and prints no error. Verify with `git log --oneline -5`.
 
 ---
 
-# `folio dev` / `folio build` says "no folio.config.ts found"
+# The command says "no folio.config.ts found"
 
-**Symptom:** running `folio dev` or `folio build` prints `folio: no folio.config.ts found in …`.
+**Symptom:** running `folio dev`, `folio build`, or another command prints `folio: no folio.config.ts found in …`.
 
-The `folio` command-line tool looks for `folio.config.ts` in the current working directory. Make sure you're running the command from your project root, not from inside `node_modules` or a subdirectory.
+The `folio` command looks for `folio.config.ts` in the current working directory. Run it from your project root, not from `node_modules` or a subdirectory.
 
 If you haven't created a configuration file yet, run:
 
@@ -64,14 +72,14 @@ bunx folio init
 
 **Symptom:** the dev server or build exits with `Invalid folio.config.ts:`.
 
-The error message lists every failing field and the reason. Common mistakes:
+The error lists every failing field and the reason. Common mistakes:
 
 | Error | Fix |
 |---|---|
-| `name: String must contain at least 1 character(s)` | `name` can't be empty |
-| `siteUrl: Required` | `siteUrl` requires a value. Add it to your configuration, for example `siteUrl: "https://docs.example.com"` |
-| `siteUrl: Invalid url` | `siteUrl` must be a full URL with a scheme, for example `https://docs.example.com` |
-| `icon: Invalid enum value` | The icon name isn't in the supported list: see [Icon Reference](/reference/icons) |
+| `name: Too small: expected string to have >=1 characters` | `name` can't be empty |
+| `siteUrl: Invalid input: expected string, received undefined` | You must set `siteUrl`. Add it to your configuration, for example `siteUrl: "https://docs.example.com"` |
+| `siteUrl: Invalid URL` | `siteUrl` must be a full URL that starts with `http://` or `https://`, for example `https://docs.example.com` |
+| `navbar.links.0.icon: Invalid option: expected one of …` | The icon name isn't in the supported list. See the [Icon Reference](/reference/icons) |
 
 ---
 
@@ -79,16 +87,15 @@ The error message lists every failing field and the reason. Common mistakes:
 
 **Symptom:** files placed in `public/` aren't served.
 
-The `public/` directory must sit next to `folio.config.ts` at your repository root. The build ignores assets placed elsewhere.
+The `public/` directory must sit next to `folio.config.ts`, in the directory you run `folio` from. The build ignores assets placed elsewhere.
 
 ---
 
-# The site title shows in the wrong locale format
+# Dates show in the wrong locale format
 
 **Symptom:** the "Last updated" date uses the wrong format or language.
 
 Set `lang` and `seo.locale` in `folio.config.ts` to match your target locale:
-
 
 ```ts title="folio.config.ts"
 import { defineFolioConfig } from "foliomd/types";
@@ -100,4 +107,4 @@ export default defineFolioConfig({
 });
 ```
 
-`lang` sets the `<html lang>` attribute. folio.md passes `seo.locale` to `toLocaleDateString` for the "Last updated" date and to the `og:locale` meta tag.
+`lang` sets the `<html lang>` attribute. `seo.locale` formats the "Last updated" date with `toLocaleDateString`, defaulting to `en-US`, and sets the `og:locale` meta tag. folio.md converts underscores in the value to hyphens for the date and back to underscores for `og:locale`.
