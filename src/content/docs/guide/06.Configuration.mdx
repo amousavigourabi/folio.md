@@ -15,7 +15,7 @@ export default defineFolioConfig({
 });
 ```
 
-`defineFolioConfig` validates the configuration at startup and throws a descriptive error if something is wrong.
+`defineFolioConfig` validates the configuration when it loads and throws an error that lists each invalid field.
 
 # Fields
 
@@ -27,7 +27,7 @@ export default defineFolioConfig({
 | `description` | string | required | Fallback meta description for pages without their own |
 | `contentDir` | string | `"./docs"` | Path to the MDX content directory, relative to the repository root |
 | `lang` | string | `"en"` | Value of the `<html lang>` attribute |
-| `siteUrl` | string | required | Canonical base URL for your site, used for canonical links, and Open Graph URLs. Must start with `http://` or `https://`. Using `http://` emits a startup warning. |
+| `siteUrl` | string | required | Canonical base URL for your site, used for canonical links, Open Graph URLs, the sitemap, and the feed. folio.md removes a trailing slash. Must start with `http://` or `https://`. Using `http://` emits a startup warning. |
 
 ## Light theme
 
@@ -39,8 +39,8 @@ light: {
     to:   "#ddd6fe",        // bottom-right corner color
   },
   icons: {
-    favicon:       "/icon-light.svg",  // path under public/
-    appleTouchIcon: "/apple-touch-icon.png",
+    favicon:        "/icon-light.svg",  // path under public/; optional
+    appleTouchIcon: "/apple-touch-icon.png",  // optional
   },
 }
 ```
@@ -60,14 +60,14 @@ dark: {
 }
 ```
 
-When both `light.enabled` and `dark.enabled` are `true`, a toggle button appears in the navbar and folio.md persists the user's preference in `localStorage`.
+When both `light.enabled` and `dark.enabled` are `true`, a toggle button appears in the navbar and folio.md stores the user's preference in `localStorage`. Without a `favicon` setting, each mode uses a generated icon at `/icon-light.svg` or `/icon-dark.svg`.
 
 ## Search engine optimization
 
 ```ts
 seo: {
   locale:        "en_US",       // used in og:locale; accepts underscores or hyphens (e.g. "en_US" or "en-US")
-  robots:        "index, follow",
+  robots:        "index, follow",  // default; also drives robots.txt, see SEO & Metadata
   twitterHandle: "myhandle",    // without the @
 }
 ```
@@ -78,7 +78,7 @@ seo: {
 gaId: "G-XXXXXXXXXX",   // Google Analytics measurement ID
 ```
 
-When you set `gaId`, folio.md renders a cookie consent banner on every page. Analytics events fire only after the user accepts.
+When you set `gaId`, folio.md renders a cookie consent banner on pages until the visitor accepts or declines. The Google Analytics script loads only after the visitor accepts.
 
 ## Accent color
 
@@ -86,17 +86,17 @@ When you set `gaId`, folio.md renders a cookie consent banner on every page. Ana
 accentHue: 220,   // OKLCH hue, 0-360; default 264 (indigo)
 ```
 
-folio.md derives all accent colors in the UI from a single hue value. This covers active nav links, blockquotes, inline code, and checkboxes. Change this one number to shift the entire palette without touching CSS.
+folio.md derives the accent colors in the UI from a single hue value, including active nav links, callouts, inline code, and checkboxes. Changing this number shifts the accent palette without any CSS changes.
 
 The default hue is 264, which produces indigo. Some useful alternatives:
 
 | Hue | Color |
 | --- | --- |
 | 264 | Indigo |
-| 220 | Blue |
+| 220 | Cyan |
 | 160 | Teal |
 | 145 | Green |
-| 25 | Orange |
+| 25 | Red |
 | 340 | Pink |
 
 ## Edit link
@@ -107,7 +107,7 @@ editLink: {
 },
 ```
 
-When set, a pencil icon link appears inline next to the page title on every content page. The full URL is `base + "/" + originalFilePath`, where `originalFilePath` preserves numeric ordering prefixes, such as `guide/01.Getting Started.mdx`. The link isn't shown on pages that set `showTitle: false`.
+When set, a pencil icon link appears inline next to the page title on every content page. The full URL is `base + "/" + originalFilePath`, where `originalFilePath` is the path relative to `contentDir` and keeps numeric ordering prefixes, such as `guide/01.Writing Content.mdx`. folio.md ignores a trailing slash on `base`. The link isn't shown on pages that set `showTitle: false`.
 
 ## Pagination
 
@@ -115,7 +115,7 @@ When set, a pencil icon link appears inline next to the page title on every cont
 pagination: true,   // default; set false to hide prev/next cards on all pages
 ```
 
-Previous / next navigation cards appear below each page's content. They follow the sidebar order. Set to `false` to remove them site-wide.
+Previous and next cards appear below each page's content, in sidebar order. Set to `false` to remove them site-wide.
 
 ## Footer
 
@@ -135,7 +135,7 @@ Renders a minimal footer bar below the content area. Both `text` and `links` are
 
 ```ts
 vale: {
-  configFile:    "./.vale.ini",        // optional: path to your own .vale.ini; disables all auto-generated config
+  configFile:    "./.vale.ini",        // optional: path to your own .vale.ini; disables the generated config
   minErrorLevel: "warning",            // "suggestion" | "warning" | "error" (default: "error"; ignored when configFile is set)
   accept:        ["myword", "MyTerm"], // words to add to Vale's accept list (ignored when configFile is set)
 },
@@ -148,9 +148,9 @@ Two style sets are active by default:
 - **Vale**: Vale's built-in rules covering grammar, spelling, and more
 - **Google**: Google's developer documentation style guide
 
-The Vale styles ship with Vale itself. folio.md downloads the Google package automatically on first run and caches it at `~/.folio-md/vale-styles/`, no setup required.
+The Vale style ships with Vale itself. folio.md downloads the Google package on first run and caches it at `~/.folio-md/vale-styles/`.
 
-All issues at every level are always displayed. `minErrorLevel` controls only the exit code: `folio lint` returns a non-zero exit code if folio lint finds any issues that reach or exceed that level, making it suitable for CI. The default is `"error"`, so suggestions and warnings are visible but don't fail the build.
+All issues at every level are always displayed. `minErrorLevel` controls only the exit code: `folio lint` exits with a non-zero code if any issue reaches or exceeds that level, which suits CI. The default is `"error"`, so suggestions and warnings are visible but don't fail the build.
 
 Use `accept` to allowlist words that Vale would otherwise flag: project-specific terms, proper nouns, or technical jargon. Vale writes each string as a line in its vocabulary accept file and treats each line as a regular expression. Plain words work as-is. Patterns let you match multiple forms at once:
 
@@ -162,9 +162,9 @@ accept: [
 ],
 ```
 
-If you need full control over Vale, set `configFile` to point at your own `.vale.ini`. folio.md skips all configuration generation and passes your file directly to Vale. folio.md ignores `minErrorLevel` and `accept` when you set `configFile`.
+If you need full control over Vale, set `configFile` to point at your own `.vale.ini`. folio.md skips configuration generation and passes your file directly to Vale. In this mode folio.md ignores `minErrorLevel` and `accept`, and the exit code is non-zero whenever Vale reports an error.
 
-Vale isn't installed automatically. Install it first:
+folio.md doesn't install Vale. Install it first:
 
 ```bash
 brew install vale          # macOS / Linux (Homebrew)
@@ -183,7 +183,7 @@ navbar: {
 },
 ```
 
-Extra icon buttons rendered in the navbar between the search bar and the theme toggle. The `icon` field accepts any name from the [Icon Reference](/reference/icons). External links that start with `http` open in a new tab automatically. Omit `icon` to render the label as plain text.
+Extra icon buttons rendered in the navbar between the search bar and the theme toggle. The `icon` field accepts any name from the [Icon Reference](/reference/icons). Links that start with `http` open in a new tab. Omit `icon` to render the label as plain text.
 
 # Full example
 

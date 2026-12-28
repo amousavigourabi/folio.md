@@ -3,7 +3,7 @@ title: Getting Started
 description: Install folio.md, scaffold your configuration, and build your first docs site.
 ---
 
-Add folio.md to your project and point it at your docs folder. This page covers installation, scaffolding, and the command-line tool.
+Add folio.md to your project and point it at your docs folder. This page covers installation, scaffolding, and the `folio` command-line tool. The `folio` command runs on [Bun](https://bun.sh), so install Bun even if you use npm or yarn for packages.
 
 # Install
 
@@ -22,10 +22,10 @@ Run `folio init` from your project root:
 ```bash
 bunx folio init    # bun
 npx folio init     # npm / node
-yarn dlx folio init  # yarn
+yarn folio init    # yarn
 ```
 
-This creates the following, skipping any that already exist:
+This creates the following files and skips any that already exist. It leaves existing `package.json` scripts unchanged:
 
 1. **`folio.config.ts`**: your site configuration
 2. **`docs/index.mdx`**: a starter welcome page
@@ -56,9 +56,9 @@ npm run folio:dev    # npm
 yarn folio:dev       # yarn
 ```
 
-Opens a dev server at `http://localhost:4321`. folio.md picks up changes to your `.mdx` files instantly.
+Opens a dev server at `http://localhost:4321`. The server reloads when you change your `.mdx` files.
 
-Under the hood this runs `astro dev` inside the `foliomd` package directory, pointed at your `folio.config.ts` for all paths.
+Under the hood this runs `astro dev` inside the `foliomd` package directory, with your project root and content directory passed through environment variables.
 
 # Add content
 
@@ -87,7 +87,7 @@ npm run folio:build    # npm
 yarn folio:build       # yarn
 ```
 
-Outputs a fully static site to `dist/` in your repository root. The build validates all internal links and fails on broken links.
+Outputs a static site to `dist/` in your repository root. Before building, folio.md validates links. Broken internal links fail the build, and dead external links print a warning.
 
 # Preview the build
 
@@ -107,7 +107,7 @@ npm run folio:check    # npm
 yarn folio:check       # yarn
 ```
 
-Runs `astro check` to type-check your MDX files and Astro components. Useful in CI to catch TypeScript errors without doing a full build.
+Runs `astro check`, which needs the `@astrojs/check` package. Astro prompts you to install it if it's missing. Useful in CI to catch type errors without a full build.
 
 # Lint prose
 
@@ -117,7 +117,7 @@ npm run folio:lint    # npm
 yarn folio:lint       # yarn
 ```
 
-Checks your content with [Vale](https://vale.sh) using the Vale and Google style sets. The Vale styles ship with Vale itself. folio.md downloads the Google package automatically on first run and caches it at `~/.folio-md/vale-styles/`. Install Vale separately before running:
+Checks your content with [Vale](https://vale.sh) using the Vale and Google style sets. The Vale styles ship with Vale itself. folio.md downloads the Google package on first run and caches it at `~/.folio-md/vale-styles/`. Install Vale separately before running:
 
 ```bash
 brew install vale          # macOS / Linux (Homebrew)

@@ -1,27 +1,27 @@
 ---
 title: Welcome to folio.md
-description: A zero-configuration documentation site builder powered by Astro, MDX, and Tailwind CSS.
+description: A documentation site builder powered by Astro, MDX, and Tailwind CSS.
 icon: House
 author: Atour Mousavi Gourabi
 ---
 
-**folio.md** is a self-hosted docs site you own completely. Add it as a dependency to your project, point it at your docs folder, and ship. No managed platform, no per-seat pricing, no lock-in.
+**folio.md** is a documentation site builder you run yourself. Add it as a dependency to your project, point it at your docs folder, and deploy the static output to any host. There is no managed platform or per-seat pricing.
 
 # What's included
 
-- **Accessible by default**: semantic HTML, ARIA landmarks on every region, full keyboard navigation, and screen-reader labels on all interactive elements and external links, with no configuration required
-- **Google Analytics**: add your measurement ID to `folio.config.ts` and folio.md wires it up automatically
-- **GDPR-ready**: a cookie consent banner appears automatically when you configure analytics; events only fire after the visitor accepts. No third-party CMP needed.
-- **Sidebar navigation**: auto-generated from your file tree; nested folders become collapsible sections with optional `_section.mdx` metadata
+- **Accessible by default**: semantic HTML, labelled landmark regions, ARIA attributes on interactive controls such as search, the theme toggle, and the cookie banner, and screen-reader text on external links
+- **Google Analytics**: set `gaId` in `folio.config.ts` to load Google Analytics, with the visitor IP address masked
+- **Cookie consent**: setting `gaId` shows a consent banner, and Google Analytics only loads after the visitor accepts. You need no third-party consent platform.
+- **Sidebar navigation**: auto-generated from your file tree; nested folders become collapsible sections, with optional `_section.mdx` metadata
 - **Search**: fuzzy matching over page titles and descriptions via [Fuse.js](https://www.fusejs.io)
-- **Mermaid diagrams**: rendered to SVG at build time in light and dark variants, no JS payload at runtime
+- **Mermaid diagrams**: rendered to SVG at build time in light and dark variants, so the browser receives no Mermaid JavaScript
 - **Syntax highlighting**: via Shiki, with copy-to-clipboard on every block
-- **Light & dark themes**: independently turn on or off each; gradient backgrounds configurable per theme
-- **SEO-ready**: Open Graph, Twitter card, canonical URLs, robots meta, JSON-LD structured data
-- **MDX support**: every page is an MDX file; pages can import and render React components
-- **Link validation**: folio.md checks internal links at build time and fails the build on broken links
-- **Page aliases**: redirect one URL to another with a single `alias:` page setting
-- **View transitions**: client-side navigation with animated page transitions, no full reloads
+- **Light and dark themes**: turn each on or off independently, with a configurable gradient background per theme
+- **SEO-ready**: Open Graph and Twitter card tags, canonical URLs, robots meta, and JSON-LD structured data
+- **MDX**: every page is an MDX file, and pages can use React components
+- **Link validation**: folio.md checks internal links at build time, and broken links fail the build
+- **Page aliases**: redirect a URL to another page with the `alias:` page setting
+- **View transitions**: client-side navigation with animated page transitions instead of full page reloads
 
 # Get started
 

@@ -1,14 +1,14 @@
 ---
 title: Icon Reference
-description: All icon names you can use for the sidebar icon on your pages.
+description: All icon names accepted by the icon page setting and navbar links.
 ---
 
-Set `icon:` in your page settings to display an icon next to the page in the sidebar. folio.md shows icons in two places:
+Set `icon:` in your page settings to display an icon in the sidebar. Icons appear in two places:
 
 - **Top-level pages**: next to the page's sidebar entry.
-- **Section headers**: defined in `_section.mdx`, the icon appears next to the section title.
+- **Sections**: next to the section title, set in the section's `_section.mdx`. This works at any depth.
 
-Setting `icon` on a page nested inside a section has no visible effect. folio.md emits a build warning in that case.
+Setting `icon` on a page nested inside a section has no visible effect, and the build prints a warning. The `icon` field of `navbar.links` entries in `folio.config.ts` accepts the same names.
 
 ```mdx
 ---
@@ -40,4 +40,4 @@ icon: Rocket
 | `Wrench` | Tools, setup, advanced |
 | `Zap` | Performance, quick-start, power features |
 
-Icons come from [Lucide](https://lucide.dev). To add more icons, import them in `src/components/NavIcon.tsx` and add them to the `icons` map.
+Icons come from [Lucide](https://lucide.dev). Any other value fails validation at build time. To add an icon to folio.md itself, see [Adding a Lucide icon](/project/contributing#adding-a-lucide-icon).
