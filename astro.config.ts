@@ -97,7 +97,6 @@ export default defineConfig({
             properties: {
               className: ["mdx-heading-anchor"],
               ariaLabel: "Link to this section",
-              ariaHidden: "true",
               dataHeadingAnchor: "true",
             },
             content: [],
