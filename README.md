@@ -12,7 +12,7 @@ A zero-config documentation site builder powered by Astro, MDX, and Tailwind CSS
 ## Features
 
 - Auto-generated sidebar from your file tree
-- Full-text search via Fuse.js (no external service)
+- Fuzzy search over page titles and descriptions via Fuse.js
 - Mermaid diagrams rendered to SVG at build time
 - Syntax highlighting via Shiki with copy-to-clipboard
 - Light and dark themes with configurable gradient backgrounds
