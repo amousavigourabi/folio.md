@@ -35,7 +35,7 @@ This page covers the core, theme, SEO, analytics, and accent color options. Head
 
 ```ts
 light: {
-  enabled: true,            // default; set false to turn off light mode entirely
+  enabled: true,            // default; false turns off light mode
   gradient: {
     from: "#e9e6df",        // top-left corner color
     to:   "#e9e6df",        // bottom-right corner color
@@ -68,8 +68,10 @@ When both `light.enabled` and `dark.enabled` are `true`, a toggle button appears
 
 ```ts
 seo: {
-  locale:        "en_US",       // used in og:locale; accepts underscores or hyphens (e.g. "en_US" or "en-US")
-  robots:        "index, follow",  // default; also drives robots.txt, see SEO & Metadata
+  // used in og:locale; accepts underscores or hyphens ("en_US" or "en-US")
+  locale:        "en_US",
+  // default; also drives robots.txt (see SEO & Metadata)
+  robots:        "index, follow",
   twitterHandle: "myhandle",    // without the @
 }
 ```
@@ -86,8 +88,9 @@ When you set `gaId`, folio.md renders a cookie consent banner on pages until the
 
 ```ts
 accentHue: 220,   // OKLCH hue, 0-360; overrides both modes
-light: { accentHue: 250 },  // optional per-mode override; default 58 (terracotta)
-dark:  { accentHue: 22 },   // optional per-mode override; default 46 (terracotta)
+// optional per-mode overrides; defaults are 58 (light) and 46 (dark)
+light: { accentHue: 250 },
+dark:  { accentHue: 22 },
 ```
 
 folio.md derives the accent colors in the UI from a single hue value, including active nav links, callouts, inline code, and checkboxes. Changing this number shifts the accent palette without any CSS changes.
@@ -148,11 +151,16 @@ export default defineFolioConfig({
   },
   navbar: {
     links: [
-      { label: "GitHub", href: "https://github.com/your-org", icon: "GitBranch" },
+      {
+        label: "GitHub",
+        href: "https://github.com/your-org",
+        icon: "GitBranch",
+      },
     ],
   },
   vale: {
-    // configFile: "./.vale.ini",  // uncomment to use your own Vale config entirely
+    // uncomment to use your own Vale config entirely
+    // configFile: "./.vale.ini",
     minErrorLevel: "error",
     accept: ["MyCompany", "mylib"],
   },
